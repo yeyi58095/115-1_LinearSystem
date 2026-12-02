@@ -486,5 +486,55 @@ Thus \(\{u_1,u_2\}\) is a basis for the unobservable subspace.
 \noindent (b) Determine the unobservable eigenvalues. Consider $\omega := \sqrt{k/2m} > \Omega$.
 \subsection*{Solution}
 % 在這裡撰寫解答。
+
+\begin{align*}
+	Au_1 &= \begin{bmatrix}
+		0 & 0 & 1 & 0  \\
+	0 & 0 & 0 & 1 \\
+	\Omega^2-\frac{k}{m} & \frac{k}{m} & 0 & 0\\
+	{k\over m} & \left(\Omega^2 - {k\over m}\right) & 0 & 0
+\end{bmatrix}\begin{bmatrix}
+1 \\ -1 \\ 0 \\ 0
+\end{bmatrix}  = \begin{bmatrix}
+ 0 \\ 0 \\ \Omega^2 - {2k\over m } \\ {2k\over m} - \Omega^2 
+\end{bmatrix}= (\Omega^2 - {2k\over m}) u_2
+\\Au_2 &= \begin{bmatrix}
+	0 & 0 & 1 & 0  \\
+	0 & 0 & 0 & 1 \\
+	\Omega^2-\frac{k}{m} & \frac{k}{m} & 0 & 0\\
+	{k\over m} & \left(\Omega^2 - {k\over m}\right) & 0 & 0
+\end{bmatrix}\begin{bmatrix}
+	0 \\ 0 \\ 1 \\ -1
+\end{bmatrix}  = \begin{bmatrix}
+1 \\ -1 \\ 0 \\ 0
+\end{bmatrix} = u_1
+\end{align*}
+
+
+Let \(a=\Omega^2-\frac{2k}{m}\) and let \(U=[\,u_1\quad u_2\,]\).
+Multiplying by \(A\) gives \(Au_1\) and \(Au_2\) as the two columns.
+The same columns can be written in terms of \(u_1\) and \(u_2\).
+\[
+\begin{aligned}
+AU &= [\,Au_1\quad Au_2\,] = [\,a u_2\quad u_1\,],\\
+U\underbrace{\begin{bmatrix}0&1\\ a&0\end{bmatrix}}_{A_{uu}}
+   &= [\,0u_1+a u_2\quad 1u_1+0u_2\,] = [\,a u_2\quad u_1\,].
+\end{aligned}
+\]
+Thus \(AU=UA_{uu}\), so \(A_{uu}\) represents the action of \(A\)
+on the unobservable subspace in the basis \((u_1,u_2)\).
+Its eigenvalues satisfy
+\[
+\det(sI-A_{uu})
+= \begin{vmatrix}s&-1\\ -a&s\end{vmatrix}
+= s^2-a = 0.
+\]
+Since \(2k/m=4\omega^2\) and \(\omega>\Omega\ge 0\), the unobservable
+eigenvalues are
+\[
+s=\pm\sqrt{\Omega^2-\frac{2k}{m}}
+  = \pm i\sqrt{4\omega^2-\Omega^2}.
+\]
+
 \vspace{2cm}
 \end{document}
