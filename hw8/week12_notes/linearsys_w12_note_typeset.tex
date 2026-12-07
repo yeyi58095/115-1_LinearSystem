@@ -1,0 +1,761 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{Microsoft JhengHei}
+\setmathfont{texgyretermes-math.otf}
+\definecolor{noteaccent}{HTML}{214963}
+\hypersetup{
+  pdftitle={Linear System Theory - Week 12 Lecture Notes},
+  pdfsubject={Typeset transcription of the 4 December 2026 lecture},
+  pdfauthor={Li-Yu Lin},
+  bookmarksopen=true
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Linear System Theory}
+\fancyhead[R]{\small Week 12}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newcommand{\transcriptionnote}[1]{%
+  \par\smallskip{\color{noteaccent}\textbf{Editorial note.}} #1\par
+}
+
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{noteaccent}\large\bfseries Linear System Theory}\par
+{\LARGE\bfseries Week 12 Lecture Notes}\par
+{\normalsize 4 December 2026 \quad Li-Yu Lin}\par
+\vspace{0.25em}
+{\small Typeset from \emph{linearsys\_w12\_note.pdf}. Editorial notes identify corrections or clarifications.}\par
+\vspace{0.25em}
+{\color{noteaccent}\rule{\linewidth}{0.5pt}}\par
+
+% Original page 1
+\section{Controllability}
+\textbf{可控性}
+
+Consider any nontrivial time interval $[0,T]$ with $T>0$. If the system is
+controllable, an appropriate choice of control input can drive it from any
+state to any other state.
+
+\paragraph{Example 1.}
+\[
+  \dot{x}_1=u,\qquad \dot{x}_2=0.
+\]
+The input $u$ leaves $x_2$ completely unaffected, so the system is uncontrollable.
+
+\paragraph{Example 2.}
+For $\dot{x}=u$ on $[0,T]$, choose
+\[
+  u(t)=\frac{x_f-x_0}{T},\qquad 0\leq t\leq T.
+\]
+This input drives $x(0)=x_0$ to $x(T)=x_f$, so the system is controllable.
+
+\paragraph{Definition.}
+A system is \emph{controllable over $[0,T]$} if, for every pair of states
+$x_0$ and $x_f$, there exists a control function $u(\cdot)$ on this interval
+such that the system solution $x(\cdot)$ with $x(0)=x_0$ satisfies $x(T)=x_f$.
+
+% Original page 2
+\subsection{The controllability matrix}
+For the LTI system $\dot{x}=Ax+Bu$ with $n$ states, the controllability matrix is
+\[
+  Q_c = \begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}.
+\]
+
+\paragraph{Theorem.}
+For any $T>0$, an LTI system is controllable over $[0,T]$ if and only if its
+controllability matrix has full row rank:
+\[
+  \operatorname{rank}\begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}=n.
+\]
+For a scalar-input LTI system, $Q_c$ is square. The system is controllable if
+and only if $\det Q_c\ne 0$.
+
+\paragraph{Example 1 (two unattached masses).}
+For $\dot{x}=Ax+Bu$ with
+\[
+  A=\begin{bmatrix}0&0\\0&0\end{bmatrix},
+  \qquad
+  B=\begin{bmatrix}1\\0\end{bmatrix},
+  \qquad
+  Q_c=\begin{bmatrix} B & AB \end{bmatrix}
+     =\begin{bmatrix}1&0\\0&0\end{bmatrix},
+\]
+the determinant of $Q_c$ is zero. The system is uncontrollable.
+
+% Original page 3
+\paragraph{Example 2 (two inputs).}
+For the three-state system
+\[
+\begin{aligned}
+  \dot{x}_1&=x_3+u_1,\\
+  \dot{x}_2&=x_3+u_1,\\
+  \dot{x}_3&=u_2,
+\end{aligned}
+\qquad
+  A=\begin{bmatrix}0&0&1\\0&0&1\\0&0&0\end{bmatrix},
+  \qquad
+  B=\begin{bmatrix}1&0\\1&0\\0&1\end{bmatrix}.
+\]
+Its controllability matrix is
+\[
+  Q_c=\begin{bmatrix} B & AB & A^2B \end{bmatrix}
+     =\begin{bmatrix}
+       1&0&0&1&0&0\\
+       1&0&0&1&0&0\\
+       0&1&0&0&0&0
+     \end{bmatrix}.
+\]
+Since $\operatorname{rank}Q_c=2\ne 3$, the system is uncontrollable.
+
+\paragraph{Rank saturation.}
+Suppose there is a positive integer $k$ for which
+\[
+  \operatorname{rank}\begin{bmatrix} B & AB & \cdots & A^kB \end{bmatrix}
+  = \operatorname{rank}\begin{bmatrix} B & AB & \cdots & A^{k-1}B \end{bmatrix}.
+\]
+Then $\operatorname{rank}Q_c=
+\operatorname{rank}\begin{bmatrix}B&AB&\cdots&A^{k-1}B\end{bmatrix}$.
+
+\newcommand{\springpairdiagram}[1]{%
+  \begin{tikzpicture}[x=1cm,y=1cm,>=stealth,semithick]
+    \draw[gray!75!black] (0.25,0) -- (8,0);
+    \foreach \x in {0.55,0.9,...,7.9}
+      \draw[gray!75!black] (\x,0) -- ++(-0.18,-0.16);
+    \draw (1.55,0.24) rectangle (2.75,1.03) node[midway] {$m$};
+    \draw (5.45,0.24) rectangle (6.65,1.03) node[midway] {$m$};
+    \foreach \x in {1.78,2.52,5.68,6.42}
+      \draw (\x,0.12) circle [radius=0.12];
+    \draw (2.75,0.63) -- (3.23,0.63);
+    \draw[decorate,decoration={zigzag,segment length=6pt,amplitude=3pt}]
+       (3.23,0.63) -- (4.97,0.63) node[midway,below=5pt] {$k$};
+    \draw (4.97,0.63) -- (5.45,0.63);
+    \foreach \ref/\mass/\idx in {0.55/2.15/1,4.45/6.05/2}{
+      \draw (\ref,1.29) -- (\ref,1.87);
+      \draw (\ref,1.35) -- ++(-0.18,-0.12);
+      \draw (\ref,1.54) -- ++(-0.18,-0.12);
+      \draw (\ref,1.73) -- ++(-0.18,-0.12);
+      \draw[->] (\ref,1.59) -- (\mass,1.59) node[midway,above] {$q_{\idx}$};
+      \draw[gray!65] (\mass,1.08) -- (\mass,1.46);
+    }
+    #1
+  \end{tikzpicture}%
+}
+
+% Original page 4
+\subsection{Two masses coupled by a spring}
+\paragraph{Beavis and Butthead (self-controlled).}
+Equal and opposite forces act on the two masses.
+\begin{center}
+  \springpairdiagram{%
+    \draw[->,thick,noteaccent] (1.55,0.67) -- (0.67,0.67) node[left] {$u$};
+    \draw[->,thick,noteaccent] (6.65,0.67) -- (7.53,0.67) node[right] {$u$};
+  }
+\end{center}
+The equations of motion are
+\[
+\begin{aligned}
+  m\ddot{q}_1 &= k(q_2-q_1)-u,\\
+  m\ddot{q}_2 &=-k(q_2-q_1)+u.
+\end{aligned}
+\]
+Choose $x_1=q_1$, $x_2=q_2$, $x_3=\dot{q}_1$, and $x_4=\dot{q}_2$. Then
+\[
+  A=\begin{bmatrix}
+    0&0&1&0\\
+    0&0&0&1\\
+    -k/m&k/m&0&0\\
+    k/m&-k/m&0&0
+  \end{bmatrix},\qquad
+  B=\begin{bmatrix}0\\0\\-1/m\\1/m\end{bmatrix}.
+\]
+The first two controllability columns and the next column are
+\[
+  \begin{bmatrix} B & AB \end{bmatrix}
+  =\begin{bmatrix}0&-1/m\\0&1/m\\-1/m&0\\1/m&0\end{bmatrix},
+  \qquad
+  A^2B=\begin{bmatrix}0\\0\\2k/m^2\\-2k/m^2\end{bmatrix}
+      =-\frac{2k}{m}B.
+\]
+Thus $\operatorname{rank}Q_c=\operatorname{rank}[\,B\;\;AB\,]=2$, and the system
+is uncontrollable.
+
+\transcriptionnote{The scalar in the handwritten identity on page 4 is
+written as $-2k$. The vector written beside it gives $-2k/m$ as the multiplier of $B$.}
+
+% Original page 5
+\paragraph{Beavis and Butthead (with external control).}
+The external force acts on the second mass.
+\begin{center}
+  \springpairdiagram{%
+    \draw[->,thick,noteaccent] (6.65,0.69) -- (7.65,0.69) node[right] {$u$};
+  }
+\end{center}
+The equations now read
+\[
+\begin{aligned}
+  m\ddot{q}_1 &= k(q_2-q_1),\\
+  m\ddot{q}_2 &=-k(q_2-q_1)+u.
+\end{aligned}
+\]
+With the same states,
+\[
+  A=\begin{bmatrix}
+    0&0&1&0\\
+    0&0&0&1\\
+    -k/m&k/m&0&0\\
+    k/m&-k/m&0&0
+  \end{bmatrix},\qquad
+  B=\begin{bmatrix}0\\0\\0\\1/m\end{bmatrix}.
+\]
+The controllability matrix is
+\[
+  Q_c=\begin{bmatrix}B&AB&A^2B&A^3B\end{bmatrix}
+      =\begin{bmatrix}
+         0&0&0&k/m^2\\
+         0&1/m&0&-k/m^2\\
+         0&0&k/m^2&0\\
+         1/m&0&-k/m^2&0
+       \end{bmatrix}.
+\]
+For a nonzero spring constant $k$ and nonzero mass $m$,
+$\operatorname{rank}Q_c=4$, so the system is controllable.
+
+% Original page 6
+\section{The controllable subspace}
+Consider the following two-state system:
+\[
+\begin{aligned}
+  \dot{x}_1 &= x_1+u,\\
+  \dot{x}_2 &= x_2+u.
+\end{aligned}
+\]
+Set $x_c=x_1+x_2$ and $x_u=x_1-x_2$. The new equations are
+\[
+  \dot{x}_c=x_c+2u, \qquad \dot{x}_u=x_u.
+\]
+If $x_u(0)=0$, then $x_u(t)=0$ for all $t$. Thus, if the initial state
+$x(0)$ is in the set
+\[
+  \{(x_1,x_2)\in\mathbb R^2 : x_1-x_2=0\},
+\]
+the state stays in this set regardless of the control input. The state
+cannot leave the set, so the system is not controllable.
+
+The \emph{controllable subspace} is defined as the range
+$\mathcal R(Q_c)$ of the controllability matrix $Q_c$.
+
+\paragraph{Lemma.}
+If $x(0)=0$, then for every continuous control input function $u(\cdot)$,
+the solution $x(\cdot)$ lies in the controllable subspace. That is,
+$x(t)\in\mathcal R(Q_c)$ for all $t\geq 0$.
+
+% Original page 7
+\paragraph{Example 1.}
+For the preceding system, the state and input matrices and the
+controllability matrix are
+\[
+  A=\begin{bmatrix}1&0\\0&1\end{bmatrix},\qquad
+  B=\begin{bmatrix}1\\1\end{bmatrix},\qquad
+  Q_c=[\,B\;AB\,]=\begin{bmatrix}1&1\\1&1\end{bmatrix}.
+\]
+The controllable subspace is
+$\mathcal R(Q_c)=\mathcal R\bigl(\bigl[\begin{smallmatrix}1\\1\end{smallmatrix}\bigr]\bigr)$.
+If $x$ belongs to this subspace, then
+$x=c\begin{bmatrix}1&1\end{bmatrix}^{\mathsf T}$ for some scalar $c$.
+This is equivalent to $x_1-x_2=0$.
+
+\paragraph{Example 2.}
+Consider
+\[
+\begin{aligned}
+  \dot{x}_1 &= -x_1+x_2+u,\\
+  \dot{x}_2 &= -x_1+x_2+u,
+\end{aligned}
+\qquad
+  A=\begin{bmatrix}-1&1\\-1&1\end{bmatrix},\qquad
+  B=\begin{bmatrix}1\\1\end{bmatrix}.
+\]
+Then
+\[
+  Q_c=[\,B\;AB\,]=\begin{bmatrix}1&0\\1&0\end{bmatrix},\qquad
+  \mathcal R(Q_c)=\mathcal R\left(\begin{bmatrix}1\\1\end{bmatrix}\right).
+\]
+With $x_c=x_1$ and $x_u=-x_1+x_2$, the state decomposes as
+\[
+  x=x_c\begin{bmatrix}1\\1\end{bmatrix}
+    +x_u\begin{bmatrix}0\\1\end{bmatrix},\qquad
+  \dot{x}_c=x_u+u,\qquad \dot{x}_u=0.
+\]
+The state $x$ is in the controllable subspace if and only if $x_u=0$.
+In that case, $\dot{x}_c=u$.
+
+\transcriptionnote{The first equation on page 7 ends with $=u$.
+The input term is written as $+u$ here to match the displayed $B$
+and the subsequent equation $\dot{x}_c=x_u+u$.}
+
+% Original page 8
+\section{Finite-time controllability Gramian}
+The finite-time controllability Gramian is
+\[
+  W_c(T)=\int_0^T e^{At}BB'e^{A't}\,dt.
+\]
+The $n\times n$ matrix $W_c(T)$ is Hermitian and positive semidefinite.
+
+\transcriptionnote{A prime denotes the transpose over $\mathbb{R}$ and the adjoint over $\mathbb{C}$.}
+
+\paragraph{Remark.}
+$W_c(T)$ is the solution at $t=T$ of the following initial value problem:
+\[
+  \dot{W}_c=AW_c+W_cA'+BB',\qquad W_c(0)=0.
+\]
+
+\paragraph{Proof.}
+Changing variables in the defining integral gives
+\[
+\begin{aligned}
+  W_c(t)
+   &=\int_0^t e^{A\tau}BB'e^{A'\tau}\,d\tau\\
+   &=\int_0^t e^{A(t-s)}BB'e^{A'(t-s)}\,ds.
+\end{aligned}
+\]
+Thus $W_c(0)=0$ and $\dot{W}_c=AW_c+W_cA'+BB'$.
+
+\paragraph{Lemma.}
+For each $T>0$, the ranges satisfy
+\[
+  \mathcal R(Q_c)=\mathcal R\bigl(W_c(T)\bigr).
+\]
+The handwritten annotation ``矩陣的'' refers to $W_c(T)$.
+
+\paragraph{Controllability criterion.}
+The system $\dot{x}=Ax+Bu$ is controllable if and only if its controllability
+Gramian over a nontrivial time interval is positive definite.
+
+% Original page 9
+\section{Uncontrollable modes}
+A left eigenvector $w$ corresponding to $\lambda$ satisfies
+\[
+  w'A=\lambda w'. \tag{1}
+\]
+In comparison, a right eigenvector satisfies $Av=\lambda v$.
+Equation~(1) is equivalent to $A'w=\overline{\lambda}w$, so
+$\overline{\lambda}$ is an eigenvalue of $A'$.
+
+For the right eigenvector example, taking $x(0)=cv$ in the unforced system gives
+\[
+  x(t)=e^{\lambda t}x(0).
+\]
+The corresponding left-eigenvector relation is
+\[
+  w'x(t)=e^{\lambda t}w'x(0).
+\]
+\transcriptionnote{Page 9 also writes $v\,x(t)=e^{\lambda t}v\,x(0)$.
+Those products would require a row vector on the left. The right
+eigenvector $v$ is a column vector in $Av=\lambda v$.}
+
+Consider an LTI system $\dot{x}=Ax+Bu$. We say that $\lambda$ is an
+\emph{uncontrollable eigenvalue} if there is a nonzero vector $w$ such
+that, for every input $u(\cdot)$, every solution $x(\cdot)$ of the system
+satisfies
+\[
+  \underbrace{w'x(t)}_{\xi(t)}
+     =e^{\lambda t}\underbrace{w'x(0)}_{\xi(0)}.
+\]
+
+% Original page 10
+Writing $\xi(t)=w'x(t)$ gives $\dot{\xi}=\lambda\xi$.
+The behavior of $\xi$ is completely unaffected by the input $u$, so
+$e^{\lambda t}$ is an uncontrollable mode.
+
+\subsection{Controllability decomposition}
+Consider the LTI system
+\[
+  \dot{x}=Ax+Bu,\qquad y=Cx+Du,
+\]
+and the change of coordinates
+$x=T\tilde{x}$ with
+$\tilde{x}=\begin{bmatrix}x_c&x_u\end{bmatrix}^{\mathsf T}$.
+The transformed equations are
+\[
+\begin{aligned}
+  \dot{x}_c &= A_{cc}x_c+A_{cu}x_u+B_cu,\\
+  \dot{x}_u &= A_{uu}x_u,\\
+  y &= C_cx_c+C_ux_u+Du.
+\end{aligned}
+\]
+\begin{enumerate}
+  \item The pair $(A_{cc},B_c)$ is controllable.
+  \item The state $x_u$ of the subsystem $\dot{x}_u=A_{uu}x_u$ is completely
+    unaffected by the input $u$. If $x_u(0)=0$, then $x_u(t)=0$ for all $t$.
+  \item Under that initial condition, the system can be described by the
+    controllable subsystem
+    \[
+    \begin{aligned}
+      \dot{x}_c &= A_{cc}x_c+B_cu,\\
+      y &= C_cx_c+Du.
+    \end{aligned}
+    \]
+\end{enumerate}
+
+% Original page 11
+\begin{enumerate}
+  \setcounter{enumi}{3}
+  \item The matrices \(\widetilde A\) and \(A\) are similar, so they have
+    the same characteristic polynomial.
+    \begin{align*}
+      \widetilde A &= \begin{bmatrix} A_{cc} & A_{cu} \\ 0 & A_{uu} \end{bmatrix}, \\
+      \det(sI-\widetilde A)
+      &= \det(sI-A) \\
+      &= \det(sI-A_{cc})\,\det(sI-A_{uu}).
+    \end{align*}
+    The eigenvalues of \(A_{uu}\) are the uncontrollable eigenvalues of \(A\).
+\end{enumerate}
+
+\subsection{Transfer function of the reduced-order system}
+
+Consider the reduced-order controllable system
+\[
+  \begin{aligned}
+    \dot x_c &= A_{cc} x_c + B_c u, \\
+    y &= C_c x_c + Du.
+  \end{aligned}
+\]
+Its transfer function is
+\[
+  \underbrace{C_c(sI-A_{cc})^{-1}B_c+D}_{\text{原本的 TF 化簡後}}
+  = C(sI-A)^{-1}B+D.
+\]
+
+A minimal realization of a transfer function must be controllable.
+
+% Original page 12
+\subsection{State transformation}
+
+Choose a basis \(t^1,\ldots,t^{n^c}\) for the controllable subspace \(X_c\).
+Extend it to a basis \(t^1,\ldots,t^n\) of \(\mathbb{R}^n\), and let
+\[
+  T = \begin{bmatrix} t^1 & t^2 & \cdots & t^n \end{bmatrix}.
+\]
+One can choose \(T=U\), where \(USV'\) is a singular value decomposition
+of the controllability matrix.
+\[
+  USV' = \begin{bmatrix} B & AB & \cdots & A^{n-1}B \end{bmatrix}.
+\]
+
+Define the state transformation by
+\[
+  x=T\widetilde x,\qquad
+  \widetilde x=\begin{bmatrix} x_c \\ x_u \end{bmatrix},
+\]
+where \(x_c\) is an \(n^c\)-vector and \(x_u\) is an \((n-n^c)\)-vector.
+The transformed system is
+\[
+  \begin{aligned}
+    \dot{\widetilde x} &= \widetilde A\widetilde x+\widetilde B u, \\
+    y &= \widetilde C\widetilde x+Du,
+  \end{aligned}
+  \qquad
+  \begin{aligned}
+    \widetilde A &= T^{-1}AT
+       = \begin{bmatrix} A_{cc} & A_{cu} \\ 0 & A_{uu} \end{bmatrix}, \\
+    \widetilde B &= T^{-1}B, \qquad \widetilde C=CT.
+  \end{aligned}
+\]
+
+% Original page 13
+Here \(A_{cc}\) has dimensions \(n^c\times n^c\), and
+\[
+  \begin{aligned}
+    \widetilde B &= \begin{bmatrix} B_c \\ 0 \end{bmatrix},
+    & B_c &\in\mathbb{R}^{n^c\times m}, \\
+    \widetilde C &= \begin{bmatrix} C_c & C_u \end{bmatrix},
+    & C_c &\in\mathbb{R}^{p\times n^c}.
+  \end{aligned}
+\]
+In block form,
+\[
+  \begin{aligned}
+    \dot x_c &= A_{cc}x_c + A_{cu}x_u + B_cu, \\
+    \dot x_u &= A_{uu}x_u, \\
+    y &= C_cx_c + C_ux_u + Du.
+  \end{aligned}
+\]
+\noindent\textbf{Key property.} The pair \((A_{cc},B_c)\) is controllable.
+
+\subsection{A reduced-order realization}
+
+\[
+  \begin{aligned}
+    \dot x_1 &= x_2-u, \\
+    \dot x_2 &= x_1+u, \\
+    y &= x_2,
+  \end{aligned}
+  \qquad
+  \begin{aligned}
+    A &= \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},
+    & B &= \begin{bmatrix} -1 \\ 1 \end{bmatrix}, \\
+    C &= \begin{bmatrix} 0 & 1 \end{bmatrix},
+    & D &= 0.
+  \end{aligned}
+\]
+The controllability matrix and its rank are
+\[
+  Q_c = \begin{bmatrix} B & AB \end{bmatrix}
+      = \begin{bmatrix} -1 & 1 \\ 1 & -1 \end{bmatrix},
+  \qquad \operatorname{rank} Q_c = 1.
+\]
+For the change of coordinates \(x=T\widetilde x\), take
+\[
+  T=\begin{bmatrix} -1 & 1 \\ 1 & 1 \end{bmatrix}.
+\]
+
+% Original page 14
+The transformed matrices are
+\[
+  \begin{aligned}
+    \widetilde A &= T^{-1}AT = \begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix},
+    & \widetilde B &= T^{-1}B = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \\
+    \widetilde C &= CT = \begin{bmatrix} 1 & 1 \end{bmatrix},
+    & \widetilde D &= D = 0.
+  \end{aligned}
+\]
+Equivalently,
+\[
+  \left\{
+  \begin{aligned}
+    \dot{\widetilde x}
+      &= \begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}\widetilde x
+        + \begin{bmatrix} 1 \\ 0 \end{bmatrix}u, \\
+    y &= \begin{bmatrix} 1 & 1 \end{bmatrix}\widetilde x
+  \end{aligned}
+  \right.
+  \qquad\Longleftrightarrow\qquad
+  \left\{
+  \begin{aligned}
+    \dot x_c &= -x_c+u, \\
+    \dot x_u &= x_u, \\
+    y &= x_c+x_u.
+  \end{aligned}
+  \right.
+\]
+The reduced-order controllable system for the transfer function is
+\[
+  \begin{aligned}
+    \dot x_c &= -x_c + u, \\
+    y &= x_c.
+  \end{aligned}
+\]
+
+% Original page 15
+\section{PBH test}
+
+The pair \((A,B)\) is controllable if and only if
+\[
+  \operatorname{rank}\begin{bmatrix} A-\lambda I & B \end{bmatrix}=n
+  \quad\text{for all }\lambda\in\mathbb{C}.
+\]
+Likewise, a complex number \(\lambda\) is an uncontrollable eigenvalue of
+\((A,B)\) if and only if
+\[
+  \operatorname{rank}\begin{bmatrix} A-\lambda I & B \end{bmatrix}<n,
+\]
+where \(n\) is the number of rows or columns of \(A\).
+
+\paragraph{Example 1. Two unattached masses.}
+\[
+  \begin{bmatrix} A-\lambda I & B \end{bmatrix}
+   = \begin{bmatrix} -\lambda & 0 & 0 \\ 0 & -\lambda & 1 \end{bmatrix}.
+\]
+The PBH test fails at \(\lambda=0\), so the system is uncontrollable.
+
+\paragraph{Example 2.}
+\[
+  \begin{aligned}
+    \dot x_1 &= x_2-u, \\
+    \dot x_2 &= x_1+u, \\
+    y &= x_2,
+  \end{aligned}
+  \qquad
+  A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},\qquad
+  B = \begin{bmatrix} -1 \\ 1 \end{bmatrix}.
+\]
+\[
+  \begin{bmatrix} A-\lambda I & B \end{bmatrix}
+   = \begin{bmatrix} -\lambda & 1 & -1 \\ 1 & -\lambda & 1 \end{bmatrix}.
+\]
+The PBH test fails at \(\lambda=1\), so the system is uncontrollable.
+
+% Original page 16
+\paragraph{Example 3.} Beavis \& Butthead: self-controlled.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[thick] (0,0) -- (8.6,0);
+  \foreach \x in {0.30,0.75,...,8.40}
+    \draw (\x,0) -- ++(-0.23,-0.22);
+  \draw[thick] (1.05,0.28) rectangle (2.35,0.98);
+  \draw[thick] (6.20,0.28) rectangle (7.50,0.98);
+  \foreach \x in {1.32,2.08,6.47,7.23}
+    \draw (\x,0.14) circle[radius=0.13];
+  \node at (1.70,0.63) {$m$};
+  \node at (6.85,0.63) {$m$};
+  \draw[thick] (2.35,0.54) -- (3.42,0.54) --
+    (3.55,0.76) -- (3.72,0.32) -- (3.89,0.76) --
+    (4.06,0.32) -- (4.23,0.76) -- (4.40,0.32) --
+    (4.57,0.76) -- (4.70,0.54) -- (6.20,0.54);
+  \node at (4.06,0.17) {$k$};
+  \draw[->] (0.32,1.55) -- node[above] {$q_1$} (1.64,1.55);
+  \draw[->] (4.67,1.55) -- node[above] {$q_2$} (6.72,1.55);
+  \draw[->,blue!65!black,thick] (2.35,1.01) --
+    node[above] {$u$} (3.21,1.01);
+  \draw[->,blue!65!black,thick] (6.20,1.01) --
+    node[above] {$u$} (5.34,1.01);
+\end{tikzpicture}
+\end{center}
+
+\[
+  A =
+  \begin{bmatrix}
+    0 & 0 & 1 & 0\\
+    0 & 0 & 0 & 1\\
+    -k/m & k/m & 0 & 0\\
+    k/m & -k/m & 0 & 0
+  \end{bmatrix},
+  \qquad
+  B = \begin{bmatrix}0\\0\\-1/m\\1/m\end{bmatrix}.
+\]
+\[
+  [\,A-\lambda I\;\; B\,] =
+  \begin{bmatrix}
+    -\lambda & 0 & 1 & 0 & 0\\
+    0 & -\lambda & 0 & 1 & 0\\
+    -k/m & k/m & -\lambda & 0 & -1/m\\
+    k/m & -k/m & 0 & -\lambda & 1/m
+  \end{bmatrix}.
+\]
+At $\lambda=0$, the last two rows are linearly dependent, so the matrix
+does not have full row rank $4$. Thus $\lambda=0$ is an uncontrollable
+eigenvalue.
+
+\transcriptionnote{The arrows in the sketch on page 16 point inward.
+The calculation follows the signs of the displayed $B$ matrix, as in
+the earlier self-controlled example.}
+
+% Original page 17
+\section{Infinite-time controllability Gramian}
+
+Suppose $A$ is asymptotically stable (AS), so all its eigenvalues have
+negative real parts. Consider the linear matrix equation
+\[
+  AW_c + W_cA' + BB' = 0.
+\]
+This is a Lyapunov equation of the form $AP+PA'+Q=0$, with
+$P=W_c$ and $Q=BB'$. Since $A$ is asymptotically stable, the equation has a
+unique solution.
+\[
+  W_c = \int_0^\infty e^{At} BB' e^{A't}\,dt .
+\]
+The pair $(A,B)$ is controllable if and only if $W_c>0$.
+
+\transcriptionnote{The last exponential on page 17 is written as $e^{At}$.
+The $e^{A't}$ factor follows from the Lyapunov equation above and the
+finite-time Gramian.}
+
+\subsection{Duality}
+\begin{itemize}
+  \item $(A,B)$ is controllable if and only if $(B',A')$ is observable.
+  \item $(C,A)$ is observable if and only if $(A',C')$ is controllable.
+\end{itemize}
+
+% Original page 18
+\section{State feedback}
+
+Consider an LTI system $\dot{x}=Ax+Bu$. A linear static state-feedback
+controller has the form
+\[
+  u(t)=Kx(t).
+\]
+Here $K$ is a constant $m\times n$ matrix, called the state-feedback gain
+matrix. With this controller, the system satisfies
+\[
+  \dot{x}=(A+BK)x.
+\]
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[thick] (2.10,-0.42) rectangle (4.02,0.42);
+  \node at (3.06,0) {The plant};
+  \draw[->,thick] (0.88,0) -- node[above] {$u$} (2.10,0);
+  \draw[thick] (4.02,0) -- node[above] {$x$} (5.48,0);
+  \draw[->,thick] (5.48,0) -- (5.48,-1.49) -- (3.55,-1.49);
+  \draw[thick] (3.55,-1.13) -- (2.60,-1.49) -- (3.55,-1.85) -- cycle;
+  \node at (3.22,-1.49) {$K$};
+  \draw[thick] (2.60,-1.49) -- (0.88,-1.49) -- (0.88,0);
+\end{tikzpicture}
+
+\small Closed-loop system
+\end{center}
+
+\transcriptionnote{Page 18 includes $(-K)$ below the feedback law.
+With the alternate convention $u=-Kx$, the closed-loop matrix is $A-BK$.}
+
+% Original page 19
+\section{Stabilizability}
+
+\noindent\textit{Margin note.} $\lambda=-1,-2,0$.
+
+Suppose the open-loop system, with zero feedback, is unstable or at most
+marginally stable. In this case $\dot{x}=Ax$. Can we choose $K$ so that
+$A+BK$ is asymptotically stable?
+
+\paragraph{Definition.} The system $\dot{x}=Ax+Bu$ is stabilizable if there
+exists a matrix $K$ such that, under $u=Kx$, the matrix $A+BK$ is
+asymptotically stable.
+
+\paragraph{Example 1.} The system
+\[
+  \dot{x}_1=x_1,\qquad \dot{x}_2=u
+\]
+is uncontrollable. For $u=Kx$, with $K=[\,k_1\;\;k_2\,]$,
+\[
+  A+BK = \begin{bmatrix}1&0\\k_1&k_2\end{bmatrix},
+  \qquad \operatorname{eig}(A+BK)=\{1,k_2\}.
+\]
+The eigenvalue $1>0$ remains for any such $K$, so $A+BK$ is unstable and
+the system is not stabilizable.
+
+% Original page 20
+\paragraph{Example 2.} The system
+\[
+  \dot{x}_1=-x_1,\qquad \dot{x}_2=u
+\]
+is uncontrollable. For $u=Kx$,
+\[
+  A+BK = \begin{bmatrix}-1&0\\k_1&k_2\end{bmatrix},
+  \qquad \operatorname{eig}(A+BK)=\{-1,k_2\}.
+\]
+The matrix $A+BK$ is asymptotically stable if $k_2<0$, so the system is
+stabilizable.
+
+\end{document}
