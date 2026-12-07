@@ -1,0 +1,740 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\usepackage{xcolor,graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,positioning,calc,patterns}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{Microsoft JhengHei}
+\setmathfont{texgyretermes-math.otf}
+\definecolor{noteaccent}{HTML}{214963}
+\hypersetup{
+  pdftitle={Linear System Theory - Week 4 Lecture Notes},
+  pdfsubject={Typeset transcription of the Week 4 lecture},
+  pdfauthor={Li-Yu Lin},
+  bookmarksopen=true
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Linear System Theory}
+\fancyhead[R]{\small Week 4}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newcommand{\transcriptionnote}[1]{%
+  \par\smallskip{\color{noteaccent}\textbf{Editorial note.}} #1\par
+}
+
+\newcommand{\notesource}{../linearsys_w4_note.pdf}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{noteaccent}\large\bfseries Linear System Theory}\par
+{\LARGE\bfseries Week 4 Lecture Notes}\par
+{\normalsize Li-Yu Lin}\par
+\vspace{0.25em}
+{\small Typeset from \emph{linearsys\_w4\_note.pdf}. Editorial notes identify corrections or clarifications.}\par
+\vspace{0.25em}
+{\color{noteaccent}\rule{\linewidth}{0.5pt}}\par
+
+% Original page 1: title slide (lecturer: Li-Yu Lin, 林立妤).
+% Original pages 2--4
+\section{Transfer functions}
+
+For an LTI system, a state-space model describes the dynamics in the
+time domain, while a transfer function describes the input-output
+relationship in the transform domain. Continuous-time transfer functions
+are obtained with the Laplace transform. The transform table from the
+opening slide is reproduced at the end of these notes.
+
+Consider
+\[
+  \dot{x}(t)=Ax(t)+Bu(t),\qquad
+  y(t)=Cx(t)+Du(t),\qquad x(0)=x_0.
+\]
+Taking the Laplace transform gives
+\[
+\begin{aligned}
+  s\hat{x}(s)-x_0&=A\hat{x}(s)+B\hat{u}(s),\\
+  (sI-A)\hat{x}(s)&=x_0+B\hat{u}(s),\\
+  \hat{y}(s)&=C\hat{x}(s)+D\hat{u}(s)\\
+     &=C(sI-A)^{-1}x_0+\hat{G}(s)\hat{u}(s).
+\end{aligned}
+\]
+The transfer function matrix is
+\[
+  \boxed{\hat{G}(s)=C(sI-A)^{-1}B+D}.
+\]
+With $x_0=0$, the input and output transforms satisfy
+$\hat{y}=\hat{G}\hat{u}$. For a SISO system, $\hat{G}=\hat{y}/\hat{u}$
+where the denominator is nonzero.
+
+% Original pages 5--6
+\subsection{Rationality and properness}
+
+A scalar function is rational if it is a ratio of polynomials. A rational
+function is \emph{proper} when the numerator degree is at most the
+denominator degree and \emph{strictly proper} when it is smaller.
+For the general LTI input-output model,
+\[
+  \hat{G}(s)=\frac{N(s)}{\Delta(s)},\qquad
+  \Delta(s)=\det(sI-A),\qquad \deg N\leq \deg\Delta .
+\]
+The polynomial $\Delta$ is the characteristic polynomial of $A$. The
+degree condition applies entrywise to the polynomial matrix $N$. A
+state-space model determines its transfer matrix uniquely. A transfer
+matrix may admit multiple state-space models.
+
+% Original page 7
+\subsection{Discrete-time systems}
+
+For $x(k+1)=Ax(k)+Bu(k)$ and $y(k)=Cx(k)+Du(k)$, the transfer matrix is
+\[
+  \hat{G}(z)=C(zI-A)^{-1}B+D,\qquad z\in\mathbb C.
+\]
+It is the $z$-transform of the impulse response matrix.
+
+% Original pages 8--9
+\section{State-space realization}
+
+Given a matrix-valued function $\hat{G}$, the realization problem is to
+find constant matrices $A,B,C,D$ for which
+$\hat{G}(s)=C(sI-A)^{-1}B+D$, or to establish that no such matrices
+exist. One $\hat{G}$ may have infinitely many realizations, with
+different state dimensions. A \emph{minimal realization} has the
+smallest possible state dimension. All minimal realizations of a given
+transfer matrix have the same dimension.
+
+\paragraph{Example.}
+The lecture compares
+\[
+  A=\begin{bmatrix}1&-3\\-3&1\end{bmatrix},\qquad
+  B=\begin{bmatrix}1\\1\end{bmatrix},\qquad C=\begin{bmatrix}1&0\end{bmatrix},
+  \qquad D=0
+\]
+with the scalar realization $A=-2$, $B=C=1$, $D=0$. Both give
+\[
+  \hat{G}(s)=\frac{s-4}{s^2-2s-8}
+           =\frac{s-4}{(s-4)(s+2)}=\frac{1}{s+2}.
+\]
+
+% Original pages 10--11
+\subsection{SISO controllable and observable forms}
+
+Write a proper SISO transfer function as
+\[
+  \hat{G}(s)=
+  \frac{\beta_{n-1}s^{n-1}+\cdots+\beta_1s+\beta_0}
+       {s^n+\alpha_{n-1}s^{n-1}+\cdots+\alpha_1s+\alpha_0}+d.
+\]
+The \emph{controllable canonical form} is
+\[
+\begin{aligned}
+  A_c&=\begin{bmatrix}
+  0&1&0&\cdots&0\\
+  0&0&1&\cdots&0\\
+  \vdots&\vdots&\ddots&\ddots&\vdots\\
+  0&0&\cdots&0&1\\
+  -\alpha_0&-\alpha_1&\cdots&-\alpha_{n-2}&-\alpha_{n-1}
+  \end{bmatrix},&
+  B_c&=\begin{bmatrix}0\\0\\\vdots\\0\\1\end{bmatrix},\\
+  C_c&=\begin{bmatrix}\beta_0&\beta_1&\cdots&\beta_{n-2}&\beta_{n-1}\end{bmatrix},&
+  D_c&=d.
+\end{aligned}
+\]
+The \emph{observable canonical form} in reversed state order is
+\[
+\begin{aligned}
+  A_o&=\begin{bmatrix}
+  -\alpha_{n-1}&1&0&\cdots&0\\
+  -\alpha_{n-2}&0&1&\cdots&0\\
+  \vdots&\vdots&\ddots&\ddots&\vdots\\
+  -\alpha_1&0&\cdots&0&1\\
+  -\alpha_0&0&\cdots&0&0
+  \end{bmatrix},&
+  B_o&=\begin{bmatrix}\beta_{n-1}\\\beta_{n-2}\\\vdots\\\beta_1\\\beta_0\end{bmatrix},\\
+  C_o&=\begin{bmatrix}1&0&\cdots&0\end{bmatrix},&
+  D_o&=d.
+\end{aligned}
+\]
+For the lecture example $\hat{G}(s)=s^2/(s^2+1)=1-1/(s^2+1)$, both
+forms have $A=\begin{bmatrix}0&1\\-1&0\end{bmatrix}$ and $D=1$.
+The controllable form has $B=(0,1)^{\mathsf T}$ and $C=(-1,0)$.
+The observable form has $B=(0,-1)^{\mathsf T}$ and $C=(1,0)$.
+
+% Original pages 12--14
+\subsection{MIMO controllable form}
+
+For $m$ inputs and $p$ outputs, a proper rational transfer matrix is
+$p\times m$. For example, when $p=m=2$,
+\[
+  \hat G(s)=\begin{bmatrix}
+    \hat G_{11}(s)&\hat G_{12}(s)\\
+    \hat G_{21}(s)&\hat G_{22}(s)
+  \end{bmatrix}.
+\]
+A right matrix fraction for its strictly proper part is
+$\hat{G}(s)=N(s)\Delta(s)^{-1}+D$, with
+\[
+\begin{aligned}
+  N(s)&=N_0+sN_1+\cdots+s^{\ell-1}N_{\ell-1},\\
+  \Delta(s)&=\Delta_0+s\Delta_1+\cdots+s^{\ell-1}\Delta_{\ell-1}
+  +s^\ell I_m.
+\end{aligned}
+\]
+Each $N_i$ is $p\times m$, while each $\Delta_i$ is $m\times m$.
+The block controllable construction has $n=m\ell$:
+\[
+\begin{aligned}
+  A_c&=\begin{bmatrix}
+  0&I_m&0&\cdots&0\\
+  0&0&I_m&\cdots&0\\
+  \vdots&\vdots&\ddots&\ddots&\vdots\\
+  0&0&\cdots&0&I_m\\
+  -\Delta_0&-\Delta_1&\cdots&-\Delta_{\ell-2}&-\Delta_{\ell-1}
+  \end{bmatrix},&
+  B_c&=\begin{bmatrix}0\\0\\\vdots\\0\\I_m\end{bmatrix},\\
+  C_c&=\begin{bmatrix}N_0&N_1&\cdots&N_{\ell-2}&N_{\ell-1}\end{bmatrix},&
+  D_c&=D .
+\end{aligned}
+\]
+Each block in $A_c$ is $m\times m$. If $d(s)=s^\ell+\alpha_{\ell-1}s^{\ell-1}
++\cdots+\alpha_0$ is a common scalar denominator, choose
+$\Delta(s)=d(s)I_m$ and $\Delta_i=\alpha_iI_m$.
+
+% Original page 15
+\paragraph{Example 36.}
+Consider the $2\times1$ transfer matrix
+\[
+  \hat{G}(s)=
+    \begin{bmatrix}
+       3/(s-2)\\(s+4)/(s^2-2s+3)
+    \end{bmatrix}
+  =\frac{1}{s^3-s-6}
+    \begin{bmatrix}3s^2-6s+9\\s^2+2s-8\end{bmatrix}.
+\]
+Here $\ell=3$, $m=1$, $n=3$, and the coefficient columns of $N$ are
+$N_0=(9,-8)^{\mathsf T}$, $N_1=(-6,2)^{\mathsf T}$, and
+$N_2=(3,1)^{\mathsf T}$. Thus
+\[
+  A=\begin{bmatrix}0&1&0\\0&0&1\\6&1&0\end{bmatrix},\quad
+  B=\begin{bmatrix}0\\0\\1\end{bmatrix},\quad
+  C=\begin{bmatrix}9&-6&3\\-8&2&1\end{bmatrix},\quad
+  D=\begin{bmatrix}0\\0\end{bmatrix}.
+\]
+
+% Original page 16
+\paragraph{Example 37.}
+With $p=m=2$, let
+\[
+  \hat{G}(s)=\begin{bmatrix}
+    \dfrac{1}{s+1}&\dfrac{1}{s^2+3s+2}\\
+    0&\dfrac{1}{s+2}
+  \end{bmatrix}
+  =\frac{1}{s^2+3s+2}\begin{bmatrix}s+2&1\\0&s+1\end{bmatrix}.
+\]
+Take $\ell=2$, so $n=m\ell=4$. The coefficients are
+$\Delta_0=2I_2$, $\Delta_1=3I_2$,
+$N_0=\begin{bmatrix}2&1\\0&1\end{bmatrix}$ and $N_1=I_2$. Therefore
+\[
+\begin{gathered}
+  A=\begin{bmatrix}
+  0&0&1&0\\0&0&0&1\\-2&0&-3&0\\0&-2&0&-3
+  \end{bmatrix},\qquad B=\begin{bmatrix}0&0\\0&0\\1&0\\0&1\end{bmatrix},\\
+  C=\begin{bmatrix}2&1&1&0\\0&1&0&1\end{bmatrix},\qquad D=0_{2\times2}.
+\end{gathered}
+\]
+
+% Original page 17
+\subsection{MIMO observable form}
+
+For a common scalar denominator $d(s)$, take
+$\Delta_i=\alpha_iI_p$ for the observable construction. Its block
+matrices are
+\[
+\begin{aligned}
+  A_o&=\begin{bmatrix}
+  -\Delta_{\ell-1}&I_p&0&\cdots&0\\
+  -\Delta_{\ell-2}&0&I_p&\cdots&0\\
+  \vdots&\vdots&\ddots&\ddots&\vdots\\
+  -\Delta_1&0&\cdots&0&I_p\\
+  -\Delta_0&0&\cdots&0&0
+  \end{bmatrix},&
+  B_o&=\begin{bmatrix}N_{\ell-1}\\N_{\ell-2}\\\vdots\\N_1\\N_0\end{bmatrix},\\
+  C_o&=\begin{bmatrix}I_p&0&\cdots&0\end{bmatrix},&
+  D_o&=D .
+\end{aligned}
+\]
+The state dimension in this construction is $p\ell$. The lecture notes
+emphasize that a minimal realization is both controllable and observable.
+
+\transcriptionnote{With a common scalar denominator, the polynomial
+denominator commutes with the numerator blocks. For a genuinely matrix-valued
+denominator, use a compatible left factorization
+$\hat G(s)=\Delta_L(s)^{-1}N_L(s)+D$ for the observable form.
+The displayed block structure then uses $p\times p$ denominator blocks.}
+
+% Original pages 18--20
+\section{Linear algebra}
+\subsection{Linear equations and row operations}
+
+For $m$ scalar equations in $n$ unknowns, the $i$th equation is
+$a_{i1}x_1+\cdots+a_{in}x_n=b_i$, $i=1,\ldots,m$. In matrix notation,
+\[
+  Ax=b,\qquad
+  A=\begin{bmatrix}
+   a_{11}&a_{12}&\cdots&a_{1n}\\
+   a_{21}&a_{22}&\cdots&a_{2n}\\
+   \vdots&\vdots&\ddots&\vdots\\
+   a_{m1}&a_{m2}&\cdots&a_{mn}
+  \end{bmatrix},\quad
+  x=\begin{bmatrix}x_1\\x_2\\\vdots\\x_n\end{bmatrix},\quad
+  b=\begin{bmatrix}b_1\\b_2\\\vdots\\b_m\end{bmatrix}.
+\]
+The system is solved by applying elementary row operations to the
+augmented matrix $[\,A\mid b\,]$. These operations consist of swapping
+two rows, multiplying one row by a nonzero scalar, and adding a scalar
+multiple of one row to another.
+
+% Original pages 21--22
+A matrix is in \emph{reduced row echelon form} (RREF) when all zero rows
+follow the nonzero rows, each nonzero row starts with a leading $1$,
+successive leading entries move to the right, and each column containing
+a leading $1$ is zero elsewhere. The leading entries are the
+\emph{pivots}. Every matrix can be reduced to this form by elementary
+row operations. The slides point to \emph{rref} in MATLAB or Python.
+
+The following illustrated matrices are in RREF (pivot entries are marked):
+\[
+  \begin{bmatrix}
+  0&\boxed{1}&0&0&2\\0&0&\boxed{1}&0&3\\0&0&0&\boxed{1}&4
+  \end{bmatrix},\qquad
+  \begin{bmatrix}
+  \boxed{1}&2&0&0&2\\0&0&\boxed{1}&0&3\\0&0&0&0&0
+  \end{bmatrix}.
+\]
+For comparison, the first matrix below needs the zero row moved to the
+bottom, while the second needs $R_1\gets R_1-2R_2$ to clear the second
+pivot column:
+\[
+  \begin{bmatrix}1&2&0&3\\0&0&0&0\\0&0&1&4\end{bmatrix},\qquad
+  \begin{bmatrix}1&2&0&0\\0&1&2&0\\0&0&0&1\end{bmatrix}.
+\]
+
+% Original page 23
+\paragraph{Gauss--Jordan example.}
+For $y-2z=4$, $x-y=1$, $3x-3y+4z=-9$, and $-2y+10z=-26$,
+reduce the augmented matrix as follows:
+\[
+\begin{aligned}
+ \left[\begin{array}{rrr|r}0&1&-2&4\\1&-1&0&1\\3&-3&4&-9\\0&-2&10&-26\end{array}\right]
+ &\xrightarrow{R_1\leftrightarrow R_2}
+ \left[\begin{array}{rrr|r}1&-1&0&1\\0&1&-2&4\\3&-3&4&-9\\0&-2&10&-26\end{array}\right]\\[4pt]
+ &\xrightarrow{\substack{R_3\gets R_3-3R_1\\R_3\gets R_3/4}}
+ \left[\begin{array}{rrr|r}1&-1&0&1\\0&1&-2&4\\0&0&1&-3\\0&-2&10&-26\end{array}\right]\\[4pt]
+ &\xrightarrow{\substack{R_4\gets R_4+2R_2\\R_2\gets R_2+2R_3}}
+ \left[\begin{array}{rrr|r}1&-1&0&1\\0&1&0&-2\\0&0&1&-3\\0&0&6&-18\end{array}\right]\\[4pt]
+ &\xrightarrow{\substack{R_4\gets R_4-6R_3\\R_1\gets R_1+R_2}}
+ \left[\begin{array}{rrr|r}1&0&0&-1\\0&1&0&-2\\0&0&1&-3\\0&0&0&0\end{array}\right].
+\end{aligned}
+\]
+The solution is $(x,y,z)=(-1,-2,-3)$.
+
+% Original page 24
+In the RREF of $[\,A\mid b\,]$ there are three cases:
+\begin{itemize}
+  \item If there is a pivot in the augmented column, there is a row with
+    all zero coefficients and a nonzero right-hand side. The system has no solution.
+  \item If there is no pivot in the augmented column and there is a pivot in
+    every variable column, the solution is unique. The pivot rows then
+    read $x_i=b_i'$ for the reduced right-hand side $b'$.
+  \item If the system is consistent but a variable column has no pivot,
+    at least one variable is free, giving infinitely many solutions over
+    $\mathbb R$.
+\end{itemize}
+
+% Original page 25
+\subsection{Subspaces, spans, and bases}
+
+A nonempty subset $S$ of a vector space is a \emph{subspace} when
+$\alpha x+\beta y\in S$ for all $x,y\in S$ and scalars $\alpha,\beta$.
+Thus $S$ contains zero and is closed under addition and scalar
+multiplication. A line through the origin of $\mathbb R^2$, or a plane
+through the origin of $\mathbb R^3$, is a subspace. In the illustrated
+example, $x_1-x_2=0$ defines a subspace. The translated line
+$x_1-x_2-1=0$ does not contain the origin.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[->] (-1.25,0)--(1.75,0) node[right] {$x_1$};
+  \draw[->] (0,-1.05)--(0,1.63) node[above] {$x_2$};
+  \draw[thick] (-1,-1)--(1.35,1.35) node[right] {$x_1-x_2=0$};
+\end{tikzpicture}
+\end{center}
+
+% Original page 26
+The span of $x^1,\ldots,x^m$ is the set of all linear combinations
+$\alpha_1x^1+\cdots+\alpha_m x^m$. In particular,
+$\mathbb R^2=\operatorname{span}\{(1,0)^{\mathsf T},(0,1)^{\mathsf T}\}$.
+The span stays the same under multiplication of a vector by a nonzero
+scalar, or adding a scalar multiple of another listed vector to it.
+Removing a vector already spanned by the remaining vectors, or
+adjoining one in the current span, also preserves the span.
+
+% Original pages 27--29
+\paragraph{Independence.}
+The list $x^1,\ldots,x^m$ is \emph{linearly dependent} when
+$\alpha_1x^1+\cdots+\alpha_m x^m=0$ for coefficients that are not all
+zero. A linearly independent list admits only the all-zero
+coefficients. Nonzero scaling and addition of a multiple of one vector
+to another preserve this property.
+
+\transcriptionnote{The slide lists removal of a vector among operations
+that do not affect independence. The one-way statement is that removing
+a vector from an independent list keeps it independent. Removing a
+vector from a dependent list may eliminate the dependence. Adjoining a
+vector outside the current span preserves the existing independence or
+dependence status.}
+
+In the worked examples, $(1,1)^{\mathsf T}$ and $(2,2)^{\mathsf T}$ are
+dependent, since twice the first is the second. The vectors
+$x^1=(1,2,3)^{\mathsf T}$ and $x^2=(7,6,5)^{\mathsf T}$ are independent.
+Adding $x^3=(3,2,1)^{\mathsf T}$ gives the relation
+$x^1-x^2+2x^3=0$.
+
+A \emph{basis} is a linearly independent list that spans the space.
+A space with a finite basis is finite dimensional, and its dimension
+is the number of vectors in that basis. In an $n$-dimensional space,
+any list of more than $n$ vectors is dependent, while any $n$ independent
+vectors form a basis. For example, $(1,0)^{\mathsf T}$ and
+$(0,1)^{\mathsf T}$ are a basis of $\mathbb R^2$, as are
+$(1,2)^{\mathsf T}$ and $(0,1)^{\mathsf T}$. Adding $(1,1)^{\mathsf T}$
+to the first pair still spans $\mathbb R^2$, with a redundant vector.
+
+% Original pages 30--32
+\subsection{Null space}
+
+The null space (kernel) of $A\in\mathbb R^{m\times n}$ is
+$\mathcal N(A)=\{x\in\mathbb R^n:Ax=0\}$. In the lecture example,
+\[
+\begin{aligned}
+ A=\begin{bmatrix}0&2&2&4&-2\\1&2&3&4&-1\\2&0&2&0&2\end{bmatrix}
+ &\xrightarrow{R_1\leftrightarrow R_2}
+ \begin{bmatrix}1&2&3&4&-1\\0&2&2&4&-2\\2&0&2&0&2\end{bmatrix}\\[3pt]
+ &\xrightarrow{R_3\gets R_3-2R_1}
+ \begin{bmatrix}1&2&3&4&-1\\0&2&2&4&-2\\0&-4&-4&-8&4\end{bmatrix}\\[3pt]
+ &\xrightarrow{\substack{R_3\gets R_3+2R_2\\R_1\gets R_1-R_2}}
+ \begin{bmatrix}1&0&1&0&1\\0&2&2&4&-2\\0&0&0&0&0\end{bmatrix}\\[3pt]
+ &\xrightarrow{R_2\gets R_2/2}
+ \begin{bmatrix}1&0&1&0&1\\0&1&1&2&-1\\0&0&0&0&0\end{bmatrix}.
+\end{aligned}
+\]
+The reduced equations give $x_1=-x_3-x_5$ and
+$x_2=-x_3-2x_4+x_5$. Hence
+\[
+  x=x_3\begin{bmatrix}-1\\-1\\1\\0\\0\end{bmatrix}
+   +x_4\begin{bmatrix}0\\-2\\0\\1\\0\end{bmatrix}
+   +x_5\begin{bmatrix}-1\\1\\0\\0\\1\end{bmatrix}.
+\]
+The three displayed vectors are a basis for $\mathcal N(A)$, and
+$\operatorname{nullity}(A)=3$.
+
+% Original pages 33--34
+\subsection{Range and rank}
+
+The range is $\mathcal R(A)=\{Ax:x\in\mathbb R^n\}$. It consists of the
+vectors $b$ for which $Ax=b$ has a solution. If $a_1,\ldots,a_n$ are the
+columns of $A$, then $Ax=a_1x_1+\cdots+a_nx_n$, so $\mathcal R(A)$ is
+their span. Its dimension is the rank, the maximum possible number of
+independent columns or rows. In particular,
+$\operatorname{rank}A=\operatorname{rank}A^{\mathsf T}$.
+
+For $\begin{bmatrix}1&2\\2&4\end{bmatrix}$, the second column is twice
+the first. The range is the span of $(1,2)^{\mathsf T}$ and the rank
+is $1$. For the second example,
+\[
+  A=\begin{bmatrix}0&1&1&2\\1&2&3&4\\2&0&2&0\end{bmatrix},
+  \qquad
+  \operatorname{rref}(A)=
+  \begin{bmatrix}1&0&1&0\\0&1&1&2\\0&0&0&0\end{bmatrix}.
+\]
+There are two pivots, so $\operatorname{rank}A=2$. The pivot indices
+select the first and second columns of the original $A$ as a range basis.
+
+% Original pages 35--38
+\subsection{Coordinate transformations and linear maps}
+
+If $U=[\,u^1\ \cdots\ u^n\,]$ is invertible, write
+$x=U\xi=\xi_1u^1+\cdots+\xi_nu^n$. The components of $x$ describe
+the vector in the standard basis: $x=x_1e^1+\cdots+x_ne^n$.
+The components of $\xi$ describe the same vector in the new basis.
+
+For $y=Ax$ from $\mathbb R^n$ to $\mathbb R^m$, choose $x=U\xi$ and
+$y=V\eta$, where $V=[\,v^1\ \cdots\ v^m\,]$ is an invertible
+output basis matrix. The map in these coordinates is
+\[
+  V\eta=AU\xi,\qquad \eta=\Lambda\xi,\qquad
+  \Lambda=V^{-1}AU.
+\]
+From $V\Lambda=AU$, the $j$th columns satisfy
+\[
+  Au^j=\Lambda_{1j}v^1+\Lambda_{2j}v^2+\cdots+\Lambda_{mj}v^m.
+\]
+Thus if $Au^j=\sum_{i=1}^m\alpha_{ij}v^i$, then
+$\Lambda_{ij}=\alpha_{ij}$. The $j$th column of $\Lambda$ is exactly
+the coordinate vector of $Au^j$ in the output basis.
+
+% Original page 39
+\paragraph{Example 59.}
+Suppose a $2\times2$ matrix has two independent vectors $u^1,u^2$
+with $Au^1=2u^1$ and $Au^2=u^1+2u^2$. Take
+$U=[\,u^1\ u^2\,]$ in the domain and codomain. The columns of
+$U^{-1}AU$ are the coordinates $(2,0)^{\mathsf T}$ and
+$(1,2)^{\mathsf T}$. Thus
+\[
+  U^{-1}AU=\begin{bmatrix}2&1\\0&2\end{bmatrix}.
+\]
+
+% Original pages 40--41
+\section{Behavior of autonomous LTI systems}
+\subsection{Initial conditions and time shifts}
+
+For $\dot x=Ax$ with $x\in\mathbb R^n$ and $A\in\mathbb R^{n\times n}$,
+the initial state determines a unique trajectory. Time invariance
+means that changing the time origin shifts the trajectory by the same
+amount. If $\tilde x$ solves $\dot{\tilde x}=A\tilde x$ and
+$\tilde x(0)=x_0$, then the solution with $x(t_0)=x_0$ is
+$x(t)=\tilde x(t-t_0)$.
+
+\begin{center}
+\begin{tikzpicture}[x=0.85cm,y=0.8cm]
+  \draw[->] (-0.35,0)--(4,0) node[right] {$t$};
+  \draw[->] (0,-0.25)--(0,1.35) node[above] {$\tilde x(t)$};
+  \draw[thick] plot[domain=0:2.9,samples=31] (\x,{sin(deg(pi*\x/2.9))});
+  \begin{scope}[xshift=5.4cm]
+    \draw[->] (-0.35,0)--(4.5,0) node[right] {$t$};
+    \draw[->] (0,-0.25)--(0,1.35) node[above] {$x(t)$};
+    \draw[thick] plot[domain=0.7:3.6,samples=31] (\x,{sin(deg(pi*(\x-0.7)/2.9))});
+    \draw (0.7,0.06)--(0.7,-0.06) node[below] {$t_0$};
+  \end{scope}
+\end{tikzpicture}
+\end{center}
+
+At initial time zero, the solution depends linearly on $x_0$:
+$x(t)=\Phi(t)x_0$, where $\Phi(t)$ is the \emph{state transition matrix}.
+Its role is to map every initial state to its state at time $t$.
+
+% Original pages 42--43
+For the discrete-time autonomous system $x[k+1]=Ax[k]$ with
+$x[k_0]=x_0$, time invariance again shifts the solution:
+\[
+  x[k]=A^{k-k_0}x_0,\qquad k\geq k_0.
+\]
+To see the power law at $k_0=0$, begin with $x[0]=A^0x_0$. If
+$x[k]=A^k x_0$, then $x[k+1]=Ax[k]=A^{k+1}x_0$.
+
+% Original pages 44--45
+\subsection{Continuous-time scalar modes}
+
+For $\dot x=ax$, the solution is $x(t)=e^{at}x_0$. When $a$ is
+real, $a<0$ gives decay, $a>0$ gives growth for nonzero $x_0$, and
+$a=0$ leaves the state constant.
+
+\begin{center}
+\begin{tikzpicture}[x=0.86cm,y=0.70cm]
+  \foreach \position/\rate/\labeltext in {0/-0.73/$a<0$,4.1/0.32/$a>0$,8.2/0/$a=0$}{
+    \begin{scope}[xshift=\position cm]
+      \draw[->] (-0.2,0)--(3.15,0) node[right] {$t$};
+      \draw[->] (0,-0.22)--(0,2.65) node[above] {$x$};
+      \draw (0,1) node[left] {$1$} -- (0.09,1);
+      \draw[thick] plot[domain=0:2.75,samples=30] (\x,{exp(\rate*\x)});
+      \node at (1.6,-0.48) {\labeltext};
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{center}
+
+For complex $a=\alpha+j\omega$, where $\alpha=\operatorname{Re}a$
+and $\omega=\operatorname{Im}a$, we have
+\[
+  e^{at}=e^{\alpha t}e^{j\omega t}
+        =e^{\alpha t}\bigl(\cos(\omega t)+j\sin(\omega t)\bigr),
+  \qquad |e^{j\omega t}|=1.
+\]
+The real part controls the envelope. It decays for $\alpha<0$,
+grows for $\alpha>0$, and has constant magnitude for $\alpha=0$.
+The imaginary part controls oscillation.
+
+\begin{center}
+\begin{tikzpicture}[x=0.86cm,y=0.64cm]
+  \foreach \position/\rate/\labeltext in {0/-0.49/$\alpha<0$,4.1/0.34/$\alpha>0$,8.2/0/$\alpha=0$}{
+    \begin{scope}[xshift=\position cm]
+      \draw[->] (-0.2,0)--(3.15,0) node[right] {$t$};
+      \draw[->] (0,-2.65)--(0,2.65) node[above] {$\operatorname{Re}x$};
+      \draw[dashed] plot[domain=0:2.8,samples=48] (\x,{exp(\rate*\x)});
+      \draw[dashed] plot[domain=0:2.8,samples=48] (\x,{-exp(\rate*\x)});
+      \draw[thick] plot[domain=0:2.8,samples=90]
+        (\x,{exp(\rate*\x)*cos(deg(5.9*\x))});
+      \node at (1.6,-3.13) {\labeltext};
+    \end{scope}
+  }
+\end{tikzpicture}
+\end{center}
+
+% Original page 46
+\subsection{A complex first-order system as a real two-state system}
+
+Write $x=\xi_1+j\xi_2$ and $a=\alpha+j\omega$. Separating real and
+imaginary parts of $\dot x=ax$ gives
+\[
+  \dot\xi_1=\alpha\xi_1-\omega\xi_2,\qquad
+  \dot\xi_2=\omega\xi_1+\alpha\xi_2,\qquad
+  \dot\xi=\begin{bmatrix}\alpha&-\omega\\\omega&\alpha\end{bmatrix}\xi .
+\]
+Thus one complex scalar state can be represented by two real states.
+
+% Original page 47
+\subsection{Discrete-time scalar modes}
+
+For $x(k+1)=ax(k)$, $x(k)=a^k x(0)$, and
+$|x(k)|=|a|^k|x(0)|$. The magnitude decays for $|a|<1$, grows
+from a nonzero initial state for $|a|>1$, and is constant for $|a|=1$.
+The case $a=1$ keeps the state itself constant, so every state is an
+equilibrium.
+
+% Original pages 48--50
+\section{Eigenvalues and eigenvectors}
+
+A complex number $\lambda$ is an eigenvalue of $A$ if $Av=\lambda v$
+for some nonzero vector $v$. Such a $v$ is a corresponding eigenvector.
+Equivalently $(\lambda I-A)v=0$, so $\lambda I-A$ must be singular
+and $\det(\lambda I-A)=0$.
+
+The characteristic polynomial $p_A(s)=\det(sI-A)$ has degree $n$ and
+leading coefficient $1$. Over $\mathbb C$, write it as
+\[
+  p_A(s)=\prod_{i=1}^{r}(s-\lambda_i)^{m_i},\qquad
+  \lambda_i\text{ distinct},\qquad \sum_{i=1}^{r} m_i=n .
+\]
+The exponent $m_i$ is the algebraic multiplicity. For example,
+$(s-2)^2(s-1)$ gives algebraic multiplicities $2$ at $\lambda=2$ and
+$1$ at $\lambda=1$.
+
+The eigenspace of $\lambda$ is $\ker(\lambda I-A)$, consisting of
+its eigenvectors and zero. Its dimension is the geometric
+multiplicity $g(\lambda)$, the maximum number of independent
+eigenvectors for that eigenvalue. The two multiplicities obey
+\[
+  1\leq g(\lambda)\leq m(\lambda).
+\]
+The matrix $A$ is invertible if and only if all eigenvalues are nonzero.
+
+% Original pages 51--52
+\paragraph{Real eigenvalue example.}
+For $A=\begin{bmatrix}3&-1\\-1&3\end{bmatrix}$,
+\[
+  \det(sI-A)=(s-3)^2-1=s^2-6s+8=(s-2)(s-4).
+\]
+At $\lambda=2$, the equations reduce to $v_1=v_2$. At $\lambda=4$,
+they reduce to $v_1=-v_2$. The lecture takes $(1,1)^{\mathsf T}$
+and $(1,-1)^{\mathsf T}$, respectively.
+
+% Original pages 53--54
+\paragraph{Complex eigenvalue example.}
+For $A=\begin{bmatrix}1&1\\-1&1\end{bmatrix}$,
+\[
+  \det(sI-A)=(s-1)^2+1=s^2-2s+2.
+\]
+At $\lambda_1=1+j$ we solve
+$\begin{bmatrix}j&-1\\1&j\end{bmatrix}v=0$, giving $v_2=jv_1$.
+At $\lambda_2=1-j$ the corresponding equations are
+$\begin{bmatrix}-j&-1\\1&-j\end{bmatrix}v=0$, giving $v_2=-jv_1$.
+The corresponding eigenvectors can be chosen as $(1,j)^{\mathsf T}$
+and $(1,-j)^{\mathsf T}$.
+
+% Original page 55
+For real $A$, real eigenvalues admit real eigenvectors, and eigenvectors
+for nonreal eigenvalues are complex. The real and imaginary parts of
+an eigenvector corresponding to a nonreal eigenvalue of a real matrix
+are linearly independent over $\mathbb R$.
+
+% Original page 2, Laplace transform reference table
+\clearpage
+\section{Laplace transform reference}
+
+The table on the opening slide pairs $f(t)$ with
+$F(s)=\mathcal L\{f(t)\}$. The following groups retain the original
+entries. The transforms are understood where their defining integrals
+or distributional transforms exist. In the delay entries, $c\geq 0$.
+
+\begingroup
+\renewcommand{\arraystretch}{1.65}
+\[
+\begin{array}{r@{\quad}l@{\qquad}l}
+ & f(t) & F(s)\\ \hline
+ 1 & 1 & \dfrac1{s}\\
+ 2 & e^{at} & \dfrac1{s-a}\\
+ 3 & t^n,\ n=1,2,\ldots & \dfrac{n!}{s^{n+1}}\\
+ 4 & t^p,\ p>-1 & \dfrac{\Gamma(p+1)}{s^{p+1}}\\
+ 5 & \sqrt{t} & \dfrac{\sqrt{\pi}}{2s^{3/2}}\\
+ 6 & t^{n-1/2},\ n=1,2,\ldots &
+       \dfrac{1\cdot3\cdot5\cdots(2n-1)\sqrt{\pi}}{2^ns^{n+1/2}}\\
+ 7 & \sin(at) & \dfrac{a}{s^2+a^2}\\
+ 8 & \cos(at) & \dfrac{s}{s^2+a^2}\\
+ 9 & t\sin(at) & \dfrac{2as}{(s^2+a^2)^2}\\
+ 10 & t\cos(at) & \dfrac{s^2-a^2}{(s^2+a^2)^2}\\
+ 11 & \sin(at)-at\cos(at) & \dfrac{2a^3}{(s^2+a^2)^2}\\
+ 12 & \sin(at)+at\cos(at) & \dfrac{2as^2}{(s^2+a^2)^2}
+\end{array}
+\]
+\[
+\begin{array}{r@{\quad}l@{\qquad}l}
+ & f(t) & F(s)\\ \hline
+ 13 & \cos(at)-at\sin(at) & \dfrac{s(s^2-a^2)}{(s^2+a^2)^2}\\
+ 14 & \cos(at)+at\sin(at) & \dfrac{s(s^2+3a^2)}{(s^2+a^2)^2}\\
+ 15 & \sin(at+b) & \dfrac{s\sin b+a\cos b}{s^2+a^2}\\
+ 16 & \cos(at+b) & \dfrac{s\cos b-a\sin b}{s^2+a^2}\\
+ 17 & \sinh(at) & \dfrac{a}{s^2-a^2}\\
+ 18 & \cosh(at) & \dfrac{s}{s^2-a^2}\\
+ 19 & e^{at}\sin(bt) & \dfrac{b}{(s-a)^2+b^2}\\
+ 20 & e^{at}\cos(bt) & \dfrac{s-a}{(s-a)^2+b^2}\\
+ 21 & e^{at}\sinh(bt) & \dfrac{b}{(s-a)^2-b^2}\\
+ 22 & e^{at}\cosh(bt) & \dfrac{s-a}{(s-a)^2-b^2}\\
+ 23 & t^n e^{at},\ n=1,2,\ldots & \dfrac{n!}{(s-a)^{n+1}}
+\end{array}
+\]
+\[
+\begin{array}{r@{\quad}l@{\qquad}l}
+ & f(t) & F(s)\\ \hline
+ 24 & f(ct),\ c>0 & \dfrac1c F(s/c)\\
+ 25 & u_c(t)=u(t-c)\text{ (unit step)} & \dfrac{e^{-cs}}{s}\\
+ 26 & \delta(t-c)\text{ (Dirac delta)} & e^{-cs}\\
+ 27 & u_c(t) f(t-c) & e^{-cs}F(s)\\
+ 28 & u_c(t) g(t) & e^{-cs}\mathcal L\{g(t+c)\}\\
+ 29 & e^{ct}f(t) & F(s-c)\\
+ 30 & t^n f(t),\ n=1,2,\ldots & (-1)^n F^{(n)}(s)\\
+ 31 & f(t)/t & \displaystyle\int_s^\infty F(u)\,du\\
+ 32 & \displaystyle\int_0^t f(v)\,dv & F(s)/s\\
+ 33 & \displaystyle\int_0^t f(t-\tau)g(\tau)\,d\tau & F(s)G(s)\\
+ 34 & f(t+T)=f(t) & \dfrac{\displaystyle\int_0^T e^{-st}f(t)\,dt}{1-e^{-sT}}\\
+ 35 & f'(t) & sF(s)-f(0)\\
+ 36 & f''(t) & s^2F(s)-sf(0)-f'(0)\\
+ 37 & f^{(n)}(t) & \displaystyle s^nF(s)-\sum_{k=0}^{n-1}s^{n-1-k}f^{(k)}(0)
+\end{array}
+\]
+\endgroup
+
+\end{document}

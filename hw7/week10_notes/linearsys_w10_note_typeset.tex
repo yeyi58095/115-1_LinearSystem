@@ -1,0 +1,571 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\usepackage{xcolor,graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,positioning,calc,patterns}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{Microsoft JhengHei}
+\setmathfont{texgyretermes-math.otf}
+\definecolor{noteaccent}{HTML}{214963}
+\hypersetup{
+  pdftitle={Linear System Theory - Week 10 Lecture Notes},
+  pdfsubject={Typeset transcription of the Week 10 lecture},
+  pdfauthor={Li-Yu Lin},
+  bookmarksopen=true
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Linear System Theory}
+\fancyhead[R]{\small Week 10}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newcommand{\transcriptionnote}[1]{%
+  \par\smallskip{\color{noteaccent}\textbf{Editorial note.}} #1\par
+}
+
+\newcommand{\notesource}{../linearsys_w10_note.pdf}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{noteaccent}\large\bfseries Linear System Theory}\par
+{\LARGE\bfseries Week 10 Lecture Notes}\par
+{\normalsize Li-Yu Lin}\par
+\vspace{0.25em}
+{\small Typeset from \emph{linearsys\_w10\_note.pdf}. Editorial notes identify corrections or clarifications.}\par
+\vspace{0.25em}
+{\color{noteaccent}\rule{\linewidth}{0.5pt}}\par
+
+% Original page 1.
+\section{Continuous-time Lyapunov equations}
+
+In this lecture $A^*$ denotes conjugate transpose. For real matrices it
+is ordinary transpose. We write $P\succ0$ and $P\succeq0$ for Hermitian
+positive-definite and positive-semidefinite matrices.
+
+\paragraph{Lemma 3.}
+Suppose the LTI system $\dot x=Ax$ is globally asymptotically stable.
+For every matrix $Q$, the equation $PA+A^*P+Q=0$ has the unique solution
+\[
+  P=\int_0^\infty e^{A^*t}Qe^{At}\,dt.
+\]
+If $Q$ is Hermitian positive definite, so is $P$.
+
+The derivative identities
+$\frac{d}{dt}e^{At}=e^{At}A$ and
+$\frac{d}{dt}e^{A^*t}=A^*e^{A^*t}$ give
+\[
+\begin{aligned}
+  PA+A^*P
+   &=\int_0^\infty
+      \left(e^{A^*t}Qe^{At}A+A^*e^{A^*t}Qe^{At}\right)\,dt\\
+   &=\lim_{\tau\to\infty}
+     \int_0^\tau \frac{d}{dt}\left(e^{A^*t}Qe^{At}\right)\,dt.
+\end{aligned}
+\]
+
+% Original page 2.
+Because $e^{At}\to0$, the last line is
+$\lim_{\tau\to\infty}e^{A^*\tau}Qe^{A\tau}-Q=-Q$.
+Thus the integral solves the Lyapunov equation. Positivity follows
+from
+\[
+  x^*Px=\int_0^\infty (e^{At}x)^*Q(e^{At}x)\,dt>0
+  \qquad(x\ne0,\ Q\succ0).
+\]
+In particular one may choose $Q=I$, calculate $P$, and use
+$V(x)=x^*Px$ as a Lyapunov function. The continuous-time asymptotic
+stability test is a search for such a $P$.
+
+% Original page 3.
+\paragraph{Theorem 5.}
+The following conditions are equivalent for $\dot x=Ax$.
+\begin{enumerate}
+  \item The system is globally asymptotically stable.
+  \item There exist Hermitian $P\succ0$ and $Q\succ0$ with
+    $PA+A^*P+Q=0$.
+  \item For every Hermitian $Q\succ0$, the Lyapunov equation has a
+    unique solution $P$, and that solution is Hermitian positive definite.
+\end{enumerate}
+
+% Original page 4.
+\subsection{Example 152. Testing a parameterized system}
+
+Determine when
+\[
+  \dot x_1=x_2,\qquad \dot x_2=-x_1+cx_2,\qquad
+  A=\begin{bmatrix}0&1\\-1&c\end{bmatrix}
+\]
+is globally asymptotically stable. Choose $Q=I$ and let
+$P=\begin{bmatrix}p_{11}&p_{12}\\p_{12}&p_{22}\end{bmatrix}$ be real
+symmetric. The Lyapunov equation gives
+\[
+\begin{aligned}
+  -2p_{12}+1&=0,\\
+  p_{11}+cp_{12}-p_{22}&=0,\\
+  2p_{12}+2cp_{22}+1&=0 .
+\end{aligned}
+\]
+For $c=0$ these equations are inconsistent, so the system is not
+globally asymptotically stable. For $c=-1$ they give positive-definite
+$P$, so the system is globally asymptotically stable. For $c=1$ they
+give a unique but non-positive-definite $P$, ruling out global
+asymptotic stability.
+
+\transcriptionnote{The slide checks $c=0,-1,1$. The same equations for
+general $c\ne0$ give $p_{12}=1/2$, $p_{22}=-1/c$, and
+$p_{11}=-1/c-c/2$. Since $\det P=1/c^2+1/4>0$, $P\succ0$ precisely
+when $c<0$, which gives the complete parameter range.}
+
+% Original page 5.
+\subsection{Stability without the asymptotic requirement}
+
+If a Hermitian $P\succ0$ satisfies
+\[
+  PA+A^*P\preceq0,
+\]
+then $\dot x=Ax$ is stable: along its trajectories the Lyapunov
+function satisfies $\dot V=x^*(PA+A^*P)x\le0$. The equivalent
+matrix-equation form is the existence of Hermitian $P\succ0$ and
+$Q\succeq0$ satisfying $PA+A^*P+Q=0$.
+
+% Original page 6.
+\section{Discrete-time Lyapunov equations}
+
+For the LTI system $x(k+1)=Ax(k)$, the Lyapunov equation is
+\[
+  A^*PA-P+Q=0.
+\]
+The stable case is equivalent to the existence of Hermitian $P\succ0$
+and $Q\succeq0$ satisfying the equation. With $V(x)=x^*Px$, the
+change from one sample to the next is
+$V(x(k+1))-V(x(k))=-x(k)^*Qx(k)$.
+
+% Original page 7.
+The following conditions are equivalent in the asymptotically stable
+case:
+\begin{enumerate}
+  \item $x(k+1)=Ax(k)$ is globally asymptotically stable.
+  \item Hermitian positive-definite $P,Q$ satisfy the discrete-time
+    Lyapunov equation.
+  \item For every Hermitian $Q\succ0$, the discrete-time Lyapunov
+    equation has a unique solution $P$, and it is Hermitian
+    positive definite.
+\end{enumerate}
+
+% Original page 8.
+\section{Observability}
+
+Consider an LTI input-output system
+\[
+  \dot x=Ax+Bu,\qquad y=Cx+Du,\qquad x(0)=x_0 .
+\]
+Observability concerns whether the known input $u(t)$ and measured
+output $y(t)$ over $[0,T]$ determine the initial state $x_0$.
+
+% Original page 9.
+\paragraph{Definition.}
+For a fixed input history $u(\cdot)$, let $y^a(\cdot)$ and $y^b(\cdot)$ be
+the output histories due to the initial states $x_0^a$ and $x_0^b$.
+The system is observable on $[0,T]$ if for every input history
+\[
+  y^a(t)=y^b(t)\text{ for all }t\in[0,T]
+  \quad\Longrightarrow\quad x_0^a=x_0^b .
+\]
+
+% Original page 10.
+\subsection{Observability matrix and rank test}
+
+For $A\in\mathbb{C}^{n\times n}$ and $C\in\mathbb{C}^{p\times n}$,
+define the $np\times n$ observability matrix
+\[
+  Q_o=\begin{bmatrix}C\\CA\\\vdots\\CA^{n-1}\end{bmatrix}.
+\]
+For any $T>0$, the system is observable on $[0,T]$ if and only if
+$\operatorname{rank}Q_o=n$. When $p=1$, the matrix is square and the
+test is equivalent to $\det Q_o\ne0$.
+
+% Original page 11.
+\paragraph{Example 156. Two unattached masses.}
+With $A=\begin{bmatrix}0&0\\0&0\end{bmatrix}$ and $C=\begin{bmatrix}1&0\end{bmatrix}$,
+the observability matrix is
+$Q_o=\begin{bmatrix}1&0\\0&0\end{bmatrix}$. Its determinant is zero
+and its rank is $1<2$, so the system is unobservable.
+
+\paragraph{Example 157. The unattached mass.}
+Here $\dot x_1=x_2,\ \dot x_2=0$ and
+$A=\begin{bmatrix}0&1\\0&0\end{bmatrix}$. The choice of measurement
+matters:
+\[
+\begin{array}{c|c|c|c}
+  \text{Measurement}&C& Q_o&\operatorname{rank}Q_o\\ \hline
+  y=x_2\ \text{(velocity)}&\begin{bmatrix}0&1\end{bmatrix}
+    &\begin{bmatrix}0&1\\0&0\end{bmatrix}&1\\[0.6ex]
+  y=x_1\ \text{(position)}&\begin{bmatrix}1&0\end{bmatrix}
+    &\begin{bmatrix}1&0\\0&1\end{bmatrix}&2
+\end{array}
+\]
+The velocity-only model is unobservable, with
+$\ker Q_o=\operatorname{span}\{(1,0)^{\mathsf T}\}$. The
+position-measurement model is observable.
+
+% Original page 12.
+\subsection{Rank saturation}
+
+Let $Q_{o,r}$ be the matrix obtained by stacking $C,CA,\ldots,CA^{r-1}$
+vertically. Suppose that for some $n^\ast$,
+\[
+  \operatorname{rank}Q_{o,n^\ast+1}
+  =\operatorname{rank}Q_{o,n^\ast}.
+\]
+Then $\operatorname{rank}Q_o=\operatorname{rank}Q_{o,n^\ast}$ and
+$\ker Q_o=\ker Q_{o,n^\ast}$. Equal ranks at that step are
+equivalent to equal null spaces since the extra block can only
+impose additional constraints.
+
+% Original page 13.
+\paragraph{Example 160. A mass-center measurement.}
+For the two-mass system of this example,
+\[
+\begin{aligned}
+  m\ddot q_1&=k(q_2-q_1),\\
+  m\ddot q_2&=-k(q_2-q_1),\\
+  y&=q_1+q_2 .
+\end{aligned}
+\]
+Using $x=(q_1,q_2,\dot q_1,\dot q_2)^{\mathsf T}$ gives
+\[
+  A=\begin{bmatrix}
+    0&0&1&0\\0&0&0&1\\-k/m&k/m&0&0\\k/m&-k/m&0&0
+  \end{bmatrix},\qquad
+  C=\begin{bmatrix}1&1&0&0\end{bmatrix}.
+\]
+Then $CA=\begin{bmatrix}0&0&1&1\end{bmatrix}$ and $CA^2=0$,
+so $CA^3=0$. Consequently
+\[
+  \operatorname{rank}Q_o
+   =\operatorname{rank}\begin{bmatrix}C\\CA\end{bmatrix}
+   =\operatorname{rank}\begin{bmatrix}1&1&0&0\\0&0&1&1\end{bmatrix}
+   =2<4.
+\]
+This measurement makes the system unobservable.
+
+% Original page 14.
+\subsection{Zero-input characterization}
+
+Subtract the responses to two different initial states under the
+same input. Their difference follows the zero-input model
+$\dot x=Ax,\ y=Cx$. Thus observability is equivalent to the property
+that the zero-input output $y(t)$ can be identically zero on $[0,T]$
+only if $x(0)=0$. More generally, an initial state $x_0$ gives zero
+output throughout an interval of nonzero length exactly when
+$Q_ox_0=0$.
+
+% Original page 15.
+\section{The unobservable subspace and modes}
+
+\paragraph{Example 163.}
+Consider $\dot x_1=x_1,\ \dot x_2=x_2$, and $y=x_1+x_2$.
+Here $A=I$ and $C=\begin{bmatrix}1&1\end{bmatrix}$. In the coordinates
+$x_o=x_1+x_2$, $x_u=x_1-x_2$, the equations are
+\[
+  \dot x_o=x_o,\qquad \dot x_u=x_u,\qquad y=x_o.
+\]
+Since $x(t)=e^{At}x(0)$, any initial state with $x_o(0)=0$ gives
+$y(t)=0$ for all $t$, even if $x_u(0)\ne0$. The output sees $x_o$,
+while the $x_u$ coordinate is unobservable.
+
+% Original page 16.
+\paragraph{Lemma 8. Unobservable subspace.}
+For the zero-input system and any interval $[0,T]$ with $T>0$,
+$y(t)\equiv0$ over that interval if and only if
+$Q_ox(0)=0$. The unobservable subspace is
+$X_{uo}=\ker Q_o$. Observability means that $Q_o$ has full
+column rank, or equivalently $X_{uo}=\{0\}$.
+
+\paragraph{Example 164.}
+With $A=I_2$ and $C=\begin{bmatrix}1&1\end{bmatrix}$ as above,
+\[
+  Q_o=\begin{bmatrix}1&1\\1&1\end{bmatrix},\qquad
+  X_{uo}=\ker Q_o=\ker C
+       =\operatorname{span}\{(1,-1)^{\mathsf T}\}
+       =\{x\in\mathbb{R}^2:x_1+x_2=0\}.
+\]
+
+% Original page 17.
+\subsection{Unobservable eigenvalues}
+
+For the zero-input model, if $Av=\lambda v$ and $v\ne0$, the
+initial condition $x(0)=v$ gives a modal trajectory
+$x(t)=e^{\lambda t}v$. Combinations of such eigenvector modes have
+the form $\sum_i c_i e^{\lambda_i t}v_i$.
+If $Cv=0$, the trajectory produces the identically zero output
+$y(t)=e^{\lambda t}Cv$. It is an unobservable mode, and
+$\lambda$ is an unobservable eigenvalue. A finite-dimensional
+LTI pair is observable if and only if it has no unobservable modes.
+
+% Original page 18.
+\paragraph{Example 165.}
+For
+\[
+\begin{aligned}
+  \dot x_1&=\lambda_1x_1+b_1u,\\
+  \dot x_2&=\lambda_2x_2+b_2u,\\
+  y&=c_1x_1+c_2x_2+du,
+\end{aligned}
+\qquad
+  Q_o=\begin{bmatrix}c_1&c_2\\\lambda_1c_1&\lambda_2c_2\end{bmatrix}.
+\]
+The system is observable exactly when $c_1\ne0$, $c_2\ne0$, and
+$\lambda_1\ne\lambda_2$. If $c_1=0$, the zero-input mode
+$e^{\lambda_1t}(1,0)^{\mathsf T}$ is unobservable, while
+$e^{\lambda_2t}(0,1)^{\mathsf T}$ is observable when $c_2\ne0$.
+
+% Original page 19.
+\subsection{Popov--Belevitch--Hautus (PBH) test}
+
+A complex number $\lambda$ is an unobservable eigenvalue of $(C,A)$
+if and only if
+\[
+  \operatorname{rank}\begin{bmatrix}A-\lambda I\\C\end{bmatrix}<n .
+\]
+Rank loss means there is a nonzero vector in the null spaces of
+both $A-\lambda I$ and $C$. Such a vector is an eigenvector of $A$
+whose mode does not appear in the output. The pair is observable
+exactly when the stacked matrix has rank $n$ at every $\lambda$.
+
+% Original page 20.
+\paragraph{Example 166.}
+Consider
+\[
+  A=\begin{bmatrix}0&1\\1&0\end{bmatrix},\quad
+  B=\begin{bmatrix}0\\1\end{bmatrix},\quad
+  C=\begin{bmatrix}1&1\end{bmatrix},\quad D=0.
+\]
+The observability matrix is
+$Q_o=\begin{bmatrix}1&1\\1&1\end{bmatrix}$, so its rank is $1<2$.
+To identify the unobservable eigenvalue, evaluate the PBH matrix
+at the two eigenvalues of $A$:
+\[
+\begin{array}{c|c|c}
+  \lambda & \begin{bmatrix}A-\lambda I\\C\end{bmatrix}
+       &\text{Rank}\\ \hline
+  -1 & \begin{bmatrix}1&1\\1&1\\1&1\end{bmatrix} &1\\[0.6ex]
+   1 & \begin{bmatrix}-1&1\\1&-1\\1&1\end{bmatrix} &2
+\end{array}
+\]
+Thus $-1$ is unobservable and $1$ is observable. The cancellation
+of the $-1$ mode also appears in the transfer function:
+\[
+  C(sI-A)^{-1}B=\frac{s+1}{s^2-1}=\frac{1}{s-1},
+  \qquad \operatorname{Re}s>1 .
+\]
+
+% Original page 21.
+\section{Observability decomposition}
+
+Suppose the system
+$\dot x=Ax+Bu,\ y=Cx+Du$ is unobservable. The state, input, and
+output have dimensions $n,m,p$, respectively. A change of state
+coordinates $x=T\widetilde x$ separates
+$\widetilde x=\begin{bmatrix}x_o\\x_u\end{bmatrix}$ into observable
+and unobservable parts with equations
+\[
+\begin{aligned}
+  \dot x_o&=A_{oo}x_o+B_ou,\\
+  \dot x_u&=A_{uo}x_o+A_{uu}x_u+B_uu,\\
+  y&=C_ox_o+Du .
+\end{aligned}
+\]
+In particular,
+$\widetilde A=\begin{bmatrix}A_{oo}&0\\A_{uo}&A_{uu}\end{bmatrix}$.
+
+% Original page 22.
+The pair $(C_o,A_{oo})$ is observable. There is no path from $x_u$
+to $y$. With zero input and $x_o(0)=0$, one has $x_o(t)=0$,
+$y(t)=0$, and $\dot x_u=A_{uu}x_u$. If $A_{uu}v=\lambda v$ and
+$v\ne0$, then $\widetilde x(t)=e^{\lambda t}
+\begin{bmatrix}0\\v\end{bmatrix}$ is an unobservable mode.
+Similarity and the block triangular form give
+\[
+  \det(sI-A)=\det(sI-\widetilde A)
+    =\det(sI-A_{oo})\det(sI-A_{uu}).
+\]
+The first factor describes the observable subsystem, and the
+second describes the unobservable subsystem.
+
+% Original page 23.
+\subsection{Singular value decomposition}
+
+\paragraph{Theorem 4.}
+For any complex $m\times n$ matrix $A$, there exist unitary
+$U\in\mathbb{C}^{m\times m}$ and $V\in\mathbb{C}^{n\times n}$ such that
+\[
+  A=U\Sigma V^*,\qquad
+  \sigma_1\ge\sigma_2\ge\cdots\ge\sigma_p\ge0,\qquad
+  p=\min\{m,n\}.
+\]
+The rectangular diagonal matrix $\Sigma$ has the same dimensions
+as $A$ and its diagonal entries are the real, nonnegative
+singular values $\sigma_i$. If $A$ is real, $U,V$ can be real
+orthogonal. Writing $S=\operatorname{diag}(\sigma_1,\ldots,\sigma_p)$,
+the three shapes of $\Sigma$ are
+\[
+\begin{array}{c|c}
+  m=n\ \text{(square)}& S\\
+  m<n\ \text{(wide)} & \begin{bmatrix}S&0\end{bmatrix}\\
+  m>n\ \text{(tall)} & \begin{bmatrix}S\\0\end{bmatrix}
+\end{array}
+\]
+with zero blocks sized to make $\Sigma$ an $m\times n$ matrix.
+
+% Original page 24.
+The singular values are square roots of the eigenvalues of $A^*A$,
+and corresponding orthonormal eigenvectors give the right
+singular vectors $v_i$. If $r=\operatorname{rank}A$, the first
+$r$ singular values are positive. For these indices the left
+singular vectors are
+\[
+  u_i=\frac{Av_i}{\sigma_i},\qquad i=1,\ldots,r .
+\]
+The $v_i$ form the columns of $V$ and the $u_i$ form the first
+$r$ columns of $U$. Extend the latter to an orthonormal basis
+to obtain all of $U$.
+
+\transcriptionnote{The handwritten expression for $u_i$ shows a
+square root in the denominator. Since $\sigma_i$ is already the square
+root of the corresponding eigenvalue of $A^*A$, the normalization
+is $Av_i/\sigma_i$.}
+
+% Original page 25.
+\subsection{Constructing the state transformation}
+
+The unobservable subspace $X_{uo}=\ker Q_o$ is $A$-invariant.
+Let $n_u=\dim X_{uo}$, and set $n_o=n-n_u$. Choose a basis
+$t^{n_o+1},\ldots,t^n$ of $X_{uo}$, and complete it with
+$t^1,\ldots,t^{n_o}$ to form a basis of the state space.
+The transformation $x=T\widetilde x$ uses
+\[
+  T=\begin{bmatrix}t^1&t^2&\cdots&t^n\end{bmatrix}.
+\]
+For a full SVD $Q_o=U\Sigma V^*$ with the singular values in
+decreasing order, one can choose $T=V$. The columns paired
+with the zero singular values span $X_{uo}$.
+
+% Original page 26.
+The transformed matrices are
+\[
+\begin{aligned}
+  \widetilde A&=T^{-1}AT
+    =\begin{bmatrix}A_{oo}&0\\A_{uo}&A_{uu}\end{bmatrix},&
+  \widetilde B&=T^{-1}B=\begin{bmatrix}B_o\\ B_u\end{bmatrix},&
+  \widetilde C&=CT=\begin{bmatrix}C_o&0\end{bmatrix}.
+\end{aligned}
+\]
+Here $A_{oo}$ has size $n_o\times n_o$, $A_{uu}$ has size
+$n_u\times n_u$, and $C_o$ has size $p\times n_o$. The
+equations are $\dot{\widetilde x}=\widetilde A\widetilde x+
+\widetilde Bu$ and $y=\widetilde C\widetilde x+Du$.
+The subsystem consisting of $\dot x_o=A_{oo}x_o+B_ou$ and
+$y=C_ox_o+Du$ is observable. The equation for $x_u$ carries the
+unobservable dynamics.
+
+% Original page 27.
+\section{Observability Gramians}
+
+For $T>0$, the finite-time observability Gramian for $(C,A)$ is
+\[
+  W_o(T)=\int_0^T e^{A^*t}C^*Ce^{At}\,dt .
+\]
+For the zero-input system $x(t)=e^{At}x_0$ and
+$y(t)=Ce^{At}x_0$. Thus
+\[
+\begin{aligned}
+  \int_0^T \lVert y(t)\rVert^2\,dt
+   &=\int_0^T (Ce^{At}x_0)^*(Ce^{At}x_0)\,dt\\
+   &=x_0^*\left(\int_0^T e^{A^*t}C^*Ce^{At}\,dt\right)x_0\\
+   &=x_0^*W_o(T)x_0.
+\end{aligned}
+\]
+
+% Original page 28.
+\paragraph{Lemma.}
+For every $T>0$, $W_o(T)$ and $Q_o$ have the same null space.
+
+\paragraph{Example 169. The unattached mass.}
+For $\dot x_1=x_2,\ \dot x_2=0$,
+\[
+  A=\begin{bmatrix}0&1\\0&0\end{bmatrix},
+  \qquad e^{At}=\begin{bmatrix}1&t\\0&1\end{bmatrix}.
+\]
+Measuring position gives $C=\begin{bmatrix}1&0\end{bmatrix}$ and
+\[
+  W_o(T)
+   =\int_0^T\begin{bmatrix}1&t\\t&t^2\end{bmatrix}\,dt
+   =\begin{bmatrix}T&T^2/2\\T^2/2&T^3/3\end{bmatrix}.
+\]
+Then $\ker W_o(T)=\{0\}=\ker Q_o$ for $T>0$. Measuring velocity
+gives $C=\begin{bmatrix}0&1\end{bmatrix}$ and
+$W_o(T)=\begin{bmatrix}0&0\\0&T\end{bmatrix}$, so
+$\ker W_o(T)=\operatorname{span}\{(1,0)^{\mathsf T}\}=\ker Q_o$.
+
+% Original page 29.
+\paragraph{Gramian test.}
+The pair $(C,A)$ is observable if and only if for every $T>0$ the
+corresponding Gramian is positive definite, or equivalently
+invertible. Indeed, an observable zero-input system has a nonzero
+output history on $[0,T]$ for any nonzero $x_0$, so
+$x_0^*W_o(T)x_0=\int_0^T\lVert y(t)\rVert^2\,dt>0$.
+
+% Original page 30.
+\subsection{Reconstructing the initial state}
+
+Under a known input $u(t)$, the output is
+\[
+  y(t)=Ce^{At}x_0+\int_0^t Ce^{A(t-\tau)}Bu(\tau)\,d\tau+Du(t).
+\]
+Subtract the known input response to form
+\[
+  \widetilde y(t)=y(t)-\int_0^t Ce^{A(t-\tau)}Bu(\tau)\,d\tau-Du(t)
+                 =Ce^{At}x_0 .
+\]
+Multiplying by $e^{A^*t}C^*$ and integrating yields
+$\int_0^T e^{A^*t}C^*\widetilde y(t)\,dt=W_o(T)x_0$.
+For an observable system the reconstruction is
+\[
+  x_0=W_o(T)^{-1}\int_0^T e^{A^*t}C^*\widetilde y(t)\,dt .
+\]
+
+\transcriptionnote{The handwritten expression for $\widetilde y$
+appears to add $Du(t)$. It is part of the known input response, so it
+is subtracted along with the convolution term.}
+
+% Original page 31.
+\subsection{Infinite-time observability Gramian}
+
+If $A$ is asymptotically stable, the limit as $T\to\infty$ exists:
+\[
+  W_o=\int_0^\infty e^{A^*t}C^*Ce^{At}\,dt .
+\]
+It solves the Lyapunov equation
+\[
+  W_oA+A^*W_o+C^*C=0 .
+\]
+When all eigenvalues of $A$ have negative real parts, the pair
+$(C,A)$ is observable if and only if $W_o\succ0$.
+
+\end{document}

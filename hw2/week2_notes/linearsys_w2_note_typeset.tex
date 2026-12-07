@@ -1,0 +1,550 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{unicode-math}
+\usepackage{xcolor,graphicx,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing,arrows.meta,positioning,calc,patterns}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{Microsoft JhengHei}
+\setmathfont{texgyretermes-math.otf}
+\definecolor{noteaccent}{HTML}{214963}
+\hypersetup{
+  pdftitle={Linear System Theory - Week 2 Lecture Notes},
+  pdfsubject={Typeset transcription of the Week 2 lecture},
+  pdfauthor={Li-Yu Lin},
+  bookmarksopen=true
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Linear System Theory}
+\fancyhead[R]{\small Week 2}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newcommand{\transcriptionnote}[1]{%
+  \par\smallskip{\color{noteaccent}\textbf{Editorial note.}} #1\par
+}
+
+\newcommand{\notesource}{../linearsys_w2_note.pdf}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\color{noteaccent}\large\bfseries Linear System Theory}\par
+{\LARGE\bfseries Week 2 Lecture Notes}\par
+{\normalsize Li-Yu Lin}\par
+\vspace{0.25em}
+{\small Typeset from \emph{linearsys\_w2\_note.pdf}. Editorial notes identify corrections or clarifications.}\par
+\vspace{0.25em}
+{\color{noteaccent}\rule{\linewidth}{0.5pt}}\par
+
+% Original page 1 (cover): Linear System Theory; Li-Yu Lin (林立妤).
+% Original page 2 (slide 36): outline.
+The lecture covers state-space models, linear time-invariant systems, and
+transfer functions. It starts with a mechanical model and shows how to
+sample a continuous-time system and linearize it about an equilibrium.
+
+% Original page 3 (slide 37).
+\section{A simple mechanical structure}
+
+The Homework 2 structure has two masses with displacements $q_1$ and $q_2$,
+springs $k_1,k_2$, dampers $c_1,c_2$, and external forces $u_1,u_2$.
+\begin{center}
+  \includegraphics[page=3,trim=385bp 126bp 119bp 350bp,clip,
+    width=0.75\linewidth]{\notesource}
+\end{center}
+The equations of motion are
+\[
+\begin{aligned}
+  m_1\ddot q_1+(c_1+c_2)\dot q_1+(k_1+k_2)q_1
+    -c_2\dot q_2-k_2q_2 &=u_1,\\
+  m_2\ddot q_2-c_2\dot q_1-k_2q_1+c_2\dot q_2+k_2q_2&=u_2.
+\end{aligned}
+\]
+
+% Original page 4 (slide 38).
+\section{Discretization}
+
+\subsection{Taylor expansion and the Euler approximation}
+
+The Taylor series about $x_0$ is
+\[
+  f(x)=\sum_{n=0}^{\infty}\frac{f^{(n)}(x_0)}{n!}(x-x_0)^n
+      =f(x_0)+f'(x_0)(x-x_0)+\frac{f''(x_0)}{2!}(x-x_0)^2+\cdots .
+\]
+In particular, the first two terms of the expansion of a trajectory $x(t)$ about
+$t_0$ give
+\[
+  x(t_0+\Delta t)\approx x(t_0)+\dot x(t_0)\Delta t.
+\]
+If higher derivatives are used, the corresponding Taylor terms are
+\[
+  x(t_0+\Delta t)=x(t_0)+\dot x(t_0)\Delta t
+     +\frac{\ddot x(t_0)}{2!}(\Delta t)^2
+     +\frac{x^{(3)}(t_0)}{3!}(\Delta t)^3+\cdots .
+\]
+
+% Original page 5 (slide 39).
+\subsection{Zero-order hold and the scalar integrator}
+
+For $\dot x=f(x(t),u(t))$, Euler discretization uses the first-order
+Taylor approximation. A zero-order hold (ZOH) keeps the input fixed at
+$u[k]$ during $kT\leq t<(k+1)T$, with $T>0$ the sampling period.
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=0.7cm]
+  \draw[->] (-0.15,0) -- (3.6,0) node[right] {$t$};
+  \draw[->] (0,-0.15) -- (0,2.6) node[above] {$u(t)$};
+  \draw[thick] (0,1.15) -- (1,1.15);
+  \draw[thick] (1,2.05) -- (2,2.05);
+  \draw[thick] (2,1.55) -- (3.15,1.55);
+  \draw[dashed] (1,0) -- (1,2.05) (2,0) -- (2,2.05);
+  \node[below] at (0,0) {$0$};
+  \node[below] at (1,0) {$T$};
+  \node[below] at (2,0) {$2T$};
+\end{tikzpicture}
+\end{center}
+For the scalar integrator $\dot x(t)=u(t)$, the sample-to-sample update
+under this hold is exact. Using $x[k]=x(kT)$,
+\[
+\begin{aligned}
+  x((k+1)T)
+    &=x(kT)+\int_{kT}^{(k+1)T}\dot x(\tau)\,d\tau\\
+    &=x(kT)+\int_{kT}^{(k+1)T}u(\tau)\,d\tau\\
+    &=x(kT)+\int_{kT}^{(k+1)T}u[k]\,d\tau,\\
+  x[k+1]&=x[k]+Tu[k].
+\end{aligned}
+\]
+
+% Original page 6 (slide 40).
+\subsection{Exact sampling of a free mass}
+
+For $m\ddot q=u$, set $x_1=q$ and $x_2=\dot q$. Then
+$\dot x_1=x_2$ and $\dot x_2=u/m$. During the $k$th sample interval,
+\[
+\begin{aligned}
+ x_2(t)
+   &=x_2(kT)+\int_{kT}^t\dot x_2(\tau)\,d\tau\\
+   &=x_2[k]+\frac{t-kT}{m}u[k],\\
+ x_1(t)
+   &=x_1(kT)+\int_{kT}^t x_2(\tau)\,d\tau\\
+   &=x_1[k]+(t-kT)x_2[k]+\frac{(t-kT)^2}{2m}u[k].
+\end{aligned}
+\]
+Evaluating at $t=(k+1)T$ gives
+\[
+\begin{aligned}
+  x_1[k+1]&=x_1[k]+T x_2[k]+\frac{T^2}{2m}u[k],\\
+  x_2[k+1]&=x_2[k]+\frac{T}{m}u[k].
+\end{aligned}
+\]
+
+% Original page 7 (slide 41).
+\section{Equilibria and time invariance}
+
+\subsection{Continuous-time equilibrium}
+
+For $\dot x=f(x)$, an equilibrium solution is constant for all time,
+$x(t)=x^e$ for a fixed state vector $x^e$. This vector is an
+\emph{equilibrium state}. Since its derivative is zero, it satisfies
+\[
+  f(x^e)=0.
+\]
+The equilibrium condition can have more than one solution.
+
+% Original page 8 (slide 42).
+\subsection{Controlled equilibrium}
+
+For a system $\dot x=f(x,u)$, a state $x^e$ is a controlled equilibrium
+if there is a constant input $u^e$ satisfying
+\[
+  f(x^e,u^e)=0.
+\]
+
+% Original page 9 (slide 43).
+\subsection{Discrete-time equilibrium}
+
+For $x(k+1)=f(x(k))$, an equilibrium is a fixed point:
+\[
+  x(k+1)=x(k)=x^e,\qquad f(x^e)=x^e.
+\]
+In continuous time, equilibrium means zero rate of change. In discrete time,
+the next state equals the current state.
+
+% Original page 10 (slide 44).
+\subsection{Time-invariant systems}
+
+When the same input is applied at a different starting time under a
+corresponding shift of the initial conditions, a time-invariant system
+produces the same output shifted in time. If the input starting at $t_0$
+produces $y(t)$, the input delayed by $T$ starts at $t_0+T$ and produces
+the shifted response $y(t-T)$. The slide contrasts time-invariant and
+time-varying systems.
+
+% Original page 11 (slide 45).
+\subsection{Linear time-invariant state-space models}
+
+A finite-dimensional continuous-time LTI input-output system has constant
+matrices:
+\[
+  \dot x=Ax+Bu,\qquad y=Cx+Du.
+\]
+The linear time-varying counterpart allows $A(t),B(t),C(t),D(t)$:
+\[
+  \dot x(t)=A(t)x(t)+B(t)u(t),\qquad
+  y(t)=C(t)x(t)+D(t)u(t).
+\]
+An illustrative pair from the notes is
+\[
+  A=\begin{bmatrix}2&1\\0&1\end{bmatrix},
+  \qquad B(t)=\begin{bmatrix}2t+t^2\\0\end{bmatrix}.
+\]
+Here the input matrix depends explicitly on time. A discrete-time LTI
+system has the form
+\[
+  x(k+1)=Ax(k)+Bu(k),\qquad y(k)=Cx(k)+Du(k),
+\]
+with constant matrices.
+
+% Original page 12 (slide 46).
+\section{Linearization about an equilibrium}
+
+\subsection{The Jacobian}
+
+Let $f\colon\mathbb{R}^n\to\mathbb{R}^m$ be a differentiable vector-valued
+function with components $f_1,\ldots,f_m$. Its derivative at $x^\ast$ is the
+$m\times n$ Jacobian
+\[
+ Df(x^\ast)=
+ \begin{bmatrix}
+ \dfrac{\partial f_1}{\partial x_1}(x^\ast)&
+ \dfrac{\partial f_1}{\partial x_2}(x^\ast)&\cdots&
+ \dfrac{\partial f_1}{\partial x_n}(x^\ast)\\[0.5ex]
+ \vdots&\vdots&\ddots&\vdots\\
+ \dfrac{\partial f_m}{\partial x_1}(x^\ast)&
+ \dfrac{\partial f_m}{\partial x_2}(x^\ast)&\cdots&
+ \dfrac{\partial f_m}{\partial x_n}(x^\ast)
+ \end{bmatrix}.
+\]
+
+% Original page 13 (slide 47).
+Entry $(i,j)$ is the partial derivative of $f_i$ with respect to $x_j$ at
+$x^\ast$. The fundamental approximation behind linearization is
+\[
+  f(x)\approx f(x^\ast)+Df(x^\ast)(x-x^\ast)
+  \qquad\text{for }x\text{ close to }x^\ast.
+\]
+
+% Original page 14 (slide 48).
+\paragraph{Jacobian example.}
+If $f(x)=(x_1x_2,\cos x_1,e^{x_2})^{\mathsf T}$, then
+\[
+  Df(x)=
+  \begin{bmatrix}
+    x_2&x_1\\
+    -\sin x_1&0\\
+    0&e^{x_2}
+  \end{bmatrix}.
+\]
+Differentiation is linear in the function:
+$D(f+g)=Df+Dg$ and $D(cf)=cDf$ for a constant scalar $c$.
+For a constant map $f(x)=c$, $Df(x)=0$. For a linear map $g(x)=Ax$,
+$Dg(x)=A$.
+
+% Original page 15 (slide 49).
+\subsection{Continuous-time input-output model}
+
+Consider
+\[
+  \dot x=F(x,u),\qquad y=H(x,u).
+\]
+Choose an equilibrium state $x^e$ and a constant equilibrium input $u^e$ with
+$F(x^e,u^e)=0$. Let $y^e=H(x^e,u^e)$. The triple $(x^e,u^e,y^e)$ sets
+the trim condition. Define perturbations
+\[
+  \delta x=x-x^e,\qquad \delta u=u-u^e,\qquad \delta y=y-y^e.
+\]
+Since $x^e$ is constant, $\delta\dot x=\dot x$. The exact perturbation
+equations take the form
+\[
+\begin{aligned}
+  \delta\dot x&=F(x^e+\delta x,u^e+\delta u),\\
+  \delta y&=H(x^e+\delta x,u^e+\delta u)-H(x^e,u^e).
+\end{aligned}
+\]
+
+% Original page 16 (slide 50).
+For small perturbations, the first-order expansion of $F$ is
+\[
+  F(x^e+\delta x,u^e+\delta u)
+  \approx F(x^e,u^e)+F_x(x^e,u^e)\delta x+F_u(x^e,u^e)\delta u.
+\]
+The equilibrium term $F(x^e,u^e)$ is zero. Applying the same expansion to
+$H$ cancels its constant term against $y^e$, so the linearized model is
+\[
+\begin{aligned}
+  \delta\dot x&\approx F_x(x^e,u^e)\delta x+F_u(x^e,u^e)\delta u,\\
+  \delta y&\approx H_x(x^e,u^e)\delta x+H_u(x^e,u^e)\delta u.
+\end{aligned}
+\]
+
+% Original page 17 (slide 51).
+\subsection{Discrete-time input-output model}
+
+For
+\[
+  x(k+1)=F(x(k),u(k)),\qquad y(k)=H(x(k),u(k)),
+\]
+the trim conditions are $F(x^e,u^e)=x^e$ and $H(x^e,u^e)=y^e$.
+Write $x(k)=x^e+\delta x(k)$, with corresponding perturbations $\delta u(k)$
+and $\delta y(k)$. In the next-state equation, the constant terms $x^e$
+and $F(x^e,u^e)$ cancel. Applying the output expansion as well gives
+\[
+\begin{aligned}
+  \delta x(k+1)&\approx F_x(x^e,u^e)\delta x(k)+F_u(x^e,u^e)\delta u(k),\\
+  \delta y(k)&\approx H_x(x^e,u^e)\delta x(k)+H_u(x^e,u^e)\delta u(k).
+\end{aligned}
+\]
+
+% Original page 18 (slide 52; Example 6).
+\subsection{Example 6. Simple pendulum}
+
+At zero applied input, the controlled-pendulum example uses
+$\dot x_1=x_2$ and $\dot x_2=-\sin x_1$. The vector field and its Jacobian are
+\[
+  F(x)=\begin{bmatrix}x_2\\-\sin x_1\end{bmatrix},
+  \qquad F_x(x)=\begin{bmatrix}0&1\\-\cos x_1&0\end{bmatrix}.
+\]
+The slide computes the linearizations at the two equilibrium states
+$x^e=(0,0)^{\mathsf T}$ and $x^e=(\pi,0)^{\mathsf T}$:
+\[
+  F_x(0,0)=\begin{bmatrix}0&1\\-1&0\end{bmatrix},
+  \qquad
+  F_x(\pi,0)=\begin{bmatrix}0&1\\1&0\end{bmatrix}.
+\]
+
+% Original page 19 (slide 53; Example 22).
+\subsection{Example 22. Scalar discrete-time system}
+
+For $x(k+1)=x(k)^2$, set $F(x)=x^2$. The derivative is $F_x(x)=2x$, and
+the equilibrium equation $(x^e)^2=x^e$ has solutions $x^e=0$ and $x^e=1$.
+The corresponding linearized perturbation equations are
+\[
+  \delta x(k+1)=0\cdot\delta x(k) \quad \text{at } x^e=0,
+  \qquad
+  \delta x(k+1)=2\delta x(k) \quad \text{at } x^e=1.
+\]
+
+% Original page 20 (slide 54).
+\section{Implicit linearization}
+
+For a higher-order ODE, it is often easier to linearize the differential
+equation first and then convert it to state-space form. Consider a single
+equation
+\[
+  F(q,\dot q,\ddot q,\ldots,q^{(n)},u)=0
+\]
+with constant equilibrium $q^e$ and input $u^e$. All equilibrium
+derivatives $\dot q^e,\ldots,(q^{(n)})^e$ are zero. At the point
+$\zeta^e=(q^e,0,\ldots,0,u^e)$, the first-order perturbation equation is
+\[
+  F_q(\zeta^e)\delta q+F_{\dot q}(\zeta^e)\delta\dot q+\cdots
+   +F_{q^{(n)}}(\zeta^e)\delta q^{(n)}+F_u(\zeta^e)\delta u=0.
+\]
+For the illustrative pendulum equation
+$F(q,\ddot q,u)=\ddot q+\sin q-u=0$, the linearization is
+\[
+  \delta\ddot q+\cos(q^e)\delta q-\delta u=0.
+\]
+At $q^e=0$ this gives $\delta\ddot q+\delta q-\delta u=0$.
+
+% Original page 21 (slide 55).
+\subsection{Example. Orbital mechanics}
+
+The radial distance $r$ and angular velocity $\omega$ satisfy
+\[
+  \ddot r-r\omega^2+\frac{\mu}{r^2}=0,\qquad
+  r\dot\omega+2\dot r\,\omega=0.
+\]
+Here $\mu$ is a scalar gravitational parameter. For a constant orbit with
+$r=r^e,\ \omega=\omega^e$, the equilibrium relation is
+$(\omega^e)^2=\mu/(r^e)^3$. The first-order perturbation equations before
+simplification are
+\[
+\begin{aligned}
+ \delta\ddot r-\left((\omega^e)^2+\frac{2\mu}{(r^e)^3}\right)\delta r
+     -2r^e\omega^e\delta\omega &=0,\\
+ r^e\delta\dot\omega+2\omega^e\delta\dot r &=0.
+\end{aligned}
+\]
+Using the orbit relation, the radial equation becomes
+\[
+  \delta\ddot r-3(\omega^e)^2\delta r-2r^e\omega^e\delta\omega=0.
+\]
+For a state-space representation, the notes select
+$x_1=\delta r,\ x_2=\delta\omega,\ x_3=\delta\dot r$.
+
+% Original page 22 (slide 56).
+\section{Continuous-time transfer functions}
+
+A state-space model describes a linear time-invariant system in the time
+domain. A transfer function describes its input-output relationship in the
+transform domain. The continuous-time construction uses the Laplace
+transform
+\[
+  \widehat f(s)=\mathcal L\{f\}(s)=\int_0^\infty e^{-st}f(t)\,dt.
+\]
+The integrand can involve scalar-, vector-, or matrix-valued $f$.
+
+% Original page 23 (slide 57).
+\subsection{Laplace-transform identities}
+
+The Laplace transform is linear. For suitably dimensioned functions
+$f,g$ and a constant matrix $M$,
+\[
+  \mathcal L\{f+g\}=\mathcal L\{f\}+\mathcal L\{g\},\qquad
+  \mathcal L\{Mf\}=M\mathcal L\{f\}.
+\]
+The derivative identity is
+\[
+  \mathcal L\{\dot f\}(s)=s\widehat f(s)-f(0).
+\]
+For example, if $f(t)=e^{at}$ with $a\in\mathbb R$ and $f(0)=1$,
+then $\dot f=af$ gives $(s-a)\widehat f(s)=1$, hence
+$\widehat f(s)=1/(s-a)$ in the region of convergence.
+
+% Original page 24 (slide 58).
+\subsection{Transfer function from a state-space model}
+
+Consider $\dot x=Ax+Bu$, $y=Cx+Du$, with $x(0)=x_0$. Taking Laplace
+transforms gives
+\[
+\begin{aligned}
+  s\widehat x(s)-x_0&=A\widehat x(s)+B\widehat u(s),\\
+  \widehat y(s)&=C\widehat x(s)+D\widehat u(s).
+\end{aligned}
+\]
+Thus $(sI-A)\widehat x(s)=x_0+B\widehat u(s)$ and
+\[
+  \widehat y(s)=C(sI-A)^{-1}x_0+\widehat G(s)\widehat u(s),
+  \qquad
+  \widehat G(s)=C(sI-A)^{-1}B+D.
+\]
+The latter expression is the transfer function matrix. In a scalar-input,
+scalar-output model it is a scalar transfer function.
+
+% Original page 25 (slide 59).
+\subsection{Zero initial conditions}
+
+With $x(0)=0$, the input-output relationship is
+$\widehat y(s)=\widehat G(s)\widehat u(s)$. For a SISO system this gives
+$\widehat G(s)=\widehat y(s)/\widehat u(s)$ wherever $\widehat u(s)\ne 0$.
+
+% Original page 26 (slide 60; Examples 25 and 26).
+\paragraph{Example 25.}
+For $\dot x=-x+u$ and $y=x$, set $A=-1$, $B=C=1$, and $D=0$. Then
+\[
+  \widehat G(s)=1\cdot(s+1)^{-1}\cdot1+0=\frac{1}{s+1}.
+\]
+
+\paragraph{Example 26. Free mass.}
+For $\dot x_1=x_2,\ \dot x_2=u,\ y=x_1$, the state-space data and transfer
+function are
+\[
+  A=\begin{bmatrix}0&1\\0&0\end{bmatrix},\qquad
+  B=\begin{bmatrix}0\\1\end{bmatrix},\qquad
+  C=\begin{bmatrix}1&0\end{bmatrix},\qquad D=0,
+\]
+\[
+  \widehat G(s)=
+  \begin{bmatrix}1&0\end{bmatrix}
+  \begin{bmatrix}s&-1\\0&s\end{bmatrix}^{-1}
+  \begin{bmatrix}0\\1\end{bmatrix}=\frac{1}{s^2}.
+\]
+Equivalently, with zero initial conditions,
+$\mathcal L\{\ddot x_1\}=s^2\widehat x_1=\widehat u$.
+
+% Original page 27 (slide 61).
+\subsection{Rational, proper, and strictly proper functions}
+
+A scalar function of a complex variable is rational if it is a ratio
+of polynomials. A polynomial has the form
+$c_0+c_1s+c_2s^2+\cdots+c_ns^n$. In a rational function, let $d_N$ and $d_D$
+be the degrees of the numerator and denominator, respectively.
+The function is \emph{proper} if $d_N\leq d_D$ and \emph{strictly proper}
+if $d_N<d_D$.
+
+% Original page 28 (slide 62; Example 28).
+\paragraph{Example 28.}
+\[
+\begin{array}{c|l}
+ \widehat G(s)&\text{Classification}\\ \hline
+ \dfrac{s}{s^2+1} &\text{Rational and strictly proper}\\[0.8ex]
+ \dfrac{s^2}{s^2+1} &\text{Rational and proper}\\[0.8ex]
+ \dfrac{s^3}{s^2+1} &\text{Rational and improper}\\[0.8ex]
+ \dfrac{e^{-s}}{s^2+1} &\text{Nonrational}
+\end{array}
+\]
+The transfer function of a finite-dimensional LTI state-space model is
+always rational and proper.
+
+% Original page 29 (slide 63).
+\subsection{Characteristic polynomial and transfer-function denominator}
+
+For a general LTI realization, one can express the transfer function as
+\[
+  \widehat G(s)=C(sI-A)^{-1}B+D=\frac{N(s)}{\Delta(s)},\qquad
+  \Delta(s)=\det(sI-A),
+\]
+where $\Delta$ is the characteristic polynomial of $A$ and $N$ is a
+polynomial (matrix-valued for a multi-input, multi-output model). For
+proper entries, the numerator degree is at most the denominator degree.
+The notes illustrate equivalent representations
+\[
+  \frac{N(s)}{\Delta(s)}
+   =\frac{2N(s)}{2\Delta(s)}
+   =\frac{sN(s)}{s\Delta(s)}
+\]
+with common factors canceled. A given state-space description determines
+one transfer function, while one transfer function may admit different
+state-space realizations.
+
+% Original page 30 (slide 64).
+\subsection{Poles and zeros}
+
+A pole $\lambda$ is a point at which the magnitude of a transfer function
+becomes unbounded as $s\to\lambda$. Roots of $\det(sI-A)$ give possible
+poles through the inverse $(sI-A)^{-1}$. The transfer-function poles are
+the denominator roots that remain after cancellation. They determine
+natural modes visible in the input-output response and its stability.
+For a SISO transfer function, a zero $s_0$ satisfies
+$\widehat G(s_0)=0$. A zero can indicate that a particular mode or signal
+component cancels in the output. The lecture restricts this definition
+to SISO systems.
+
+% Original page 31 (slide 65).
+\section{Discrete-time transfer functions}
+
+For a discrete-time LTI system
+\[
+  x(k+1)=Ax(k)+Bu(k),\qquad y(k)=Cx(k)+Du(k),
+\]
+the transfer function matrix is
+\[
+  \widehat G(z)=C(zI-A)^{-1}B+D,\qquad z\in\mathbb{C}.
+\]
+The formula follows the continuous-time transform-domain construction,
+with $z$ in place of $s$.
+
+\end{document}
