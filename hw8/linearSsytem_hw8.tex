@@ -291,16 +291,195 @@ Thus the controllability matrix is
            1 &  0 &  \gamma &  0
         \end{bmatrix}.
 \]
-% 在這裡撰寫解答。
-\vspace{2cm}
+% 在這裡撰寫解答。 
+
+\begin{align*}
+	\det Q_c &= {1\over m^4} \left(	\begin{vmatrix}
+		0 & 0 & -\gamma \\
+		-1 & -\gamma & 0 \\
+		1 & \gamma & 0
+	\end{vmatrix} + \gamma \begin{vmatrix}
+	0 & -1 & 0 \\ -1 & 0 & -\gamma \\ 1 & 0 & \gamma
+	\end{vmatrix}\right) \\
+	&= {1\over m^4} \left( 0 + 0 \right) = 0 \Rightarrow \text{ uncontrollable}
+\end{align*}
 
 \subsubsection*{(b)}
 % 在這裡撰寫解答。
-\vspace{2cm}
+the controllable subspace
+\[
+\mathcal R(Q_c) = \mathcal R(\begin{bmatrix}
+	B & AB
+\end{bmatrix}) = \mathcal R\left( \begin{bmatrix}
+	0 & -1 \\ 0 & 1 \\ -1 & 0 \\ 1 & 0
+\end{bmatrix} \right)
+\]
+the basis is 
+\[
+\left\{ 
+\begin{bmatrix}
+	0 \\ 0 \\ -1 \\ 1
+\end{bmatrix}, \begin{bmatrix}
+-1 \\ 1 \\ 0 \\ 0
+\end{bmatrix}
+\right\}
+\]
 
 \subsubsection*{(c)}
 % 在這裡撰寫解答。
-\vspace{2cm}
+Let \(t^1=mB\) and \(t^2=mAB\) be the basis from part (b).
+To extend this basis, find vectors orthogonal to the controllable
+subspace by solving
+\[
+  Q_c^{\mathsf T}v
+  =\frac{1}{m}\begin{bmatrix}
+    0 & 0 & -1 & 1\\
+    -1 & 1 & 0 & 0\\
+    0 & 0 & -\gamma & \gamma\\
+    -\gamma & \gamma & 0 & 0
+  \end{bmatrix}v
+  =\begin{bmatrix}0\\0\\0\\0\end{bmatrix}
+  \quad\Longrightarrow\quad
+  v=\begin{bmatrix}p\\p\\q\\q\end{bmatrix},
+  \qquad p,q\in\mathbb R.
+\]
+Choose \((p,q)=(1,0)\) or \((p,q)=(0,1)\) to obtain the two basis
+vectors
+\[
+  v=v_1=\begin{bmatrix}1\\1\\0\\0\end{bmatrix}
+  \quad\lor\quad
+  v=v_2=\begin{bmatrix}0\\0\\1\\1\end{bmatrix}.
+\]
+With \(t^3=v_1\) and \(t^4=v_2\), the change-of-basis matrix is
+\[
+  T=[\,t^1\quad t^2\quad v_1\quad v_2\,]
+   =\begin{bmatrix}
+      0 & -1 & 1 & 0\\
+      0 &  1 & 1 & 0\\
+     -1 &  0 & 0 & 1\\
+      1 &  0 & 0 & 1
+    \end{bmatrix}.
+\]
+The columns are pairwise orthogonal and each has squared norm \(2\).
+Thus \(T^{\mathsf T}T=2I_4\), so \(T\) is invertible.
+\[
+{1\over2}T^{T} T = I_4 \Rightarrow T^{-1} = {1\over2} T^{T} = {1\over2} \begin{bmatrix}
+	0 & 0 & -1 & 1 \\
+	-1 & 1 &0 & 0 \\
+	1 & 1 & 0 & 0 \\
+	0 & 0 & 1 & 1
+\end{bmatrix}
+\]
+
+\begin{align*}
+	\tilde{A} = T^{-1}AT &= {1\over2} \begin{bmatrix}
+		0 & 0 & -1 & 1 \\
+		-1 & 1 &0 & 0 \\
+		1 & 1 & 0 & 0 \\
+		0 & 0 & 1 & 1
+	\end{bmatrix} \begin{bmatrix}
+	 0 & 0 & 1 & 0 \\
+	0 & 0 & 0 & 1 \\
+	a & b & 0 & 0 \\
+	b & a & 0 & 0
+	\end{bmatrix}\begin{bmatrix}
+	0 & -1 & 1 & 0\\
+	0 &  1 & 1 & 0\\
+	-1 &  0 & 0 & 1\\
+	1 &  0 & 0 & 1
+	\end{bmatrix}\\
+  &= \frac{1}{2}\begin{bmatrix}
+      0 & 0 & -1 & 1\\
+     -1 & 1 &  0 & 0\\
+      1 & 1 &  0 & 0\\
+      0 & 0 &  1 & 1
+    \end{bmatrix}
+    \begin{bmatrix}
+     -1 & 0   & 0   & 1\\
+      1 & 0   & 0   & 1\\
+      0 & b-a & a+b & 0\\
+      0 & a-b & a+b & 0
+    \end{bmatrix}\\
+  &= \left[\begin{array}{cc|cc}
+      0 & \gamma & 0 & 0\\
+      1 & 0      & 0 & 0\\ \hline
+      0 & 0      & 0 & 1\\
+      0 & 0      & \Omega^2 & 0
+    \end{array}\right].
+\end{align*}
+\[ \therefore
+A_{cc} = \begin{bmatrix}
+	0 & \gamma \\ 1 & 0 
+\end{bmatrix}, \quad A_{cu} = \begin{bmatrix}
+0 & 0 \\ 0 & 0
+\end{bmatrix}, \quad A_{uu} = \begin{bmatrix}
+0 & 1 \\ \Omega^2 & 0
+\end{bmatrix}
+\]
+
+\begin{align*}
+\tilde{B} = T^{-1}B &= {1\over2m} \begin{bmatrix}
+	0 & 0 & -1 & 1 \\
+	-1 & 1 &0 & 0 \\
+	1 & 1 & 0 & 0 \\
+	0 & 0 & 1 & 1
+\end{bmatrix}\begin{bmatrix}
+0 \\ 0 \\ -1 \\ 1
+\end{bmatrix} = {1\over2m} \begin{bmatrix}
+2 \\ 0 \\ 0 \\ 0 
+\end{bmatrix} = \begin{bmatrix}
+{1\over m} \\ 0 \\ 0 \\ 0
+\end{bmatrix} \\&\Rightarrow B_c = \begin{bmatrix}
+{1\over m} \\ 0
+\end{bmatrix}
+\end{align*}
+
+\begin{align*}
+	\tilde{C} = CT &= \begin{bmatrix}
+		1 & 0 & 0 & 0
+	\end{bmatrix} \begin{bmatrix}
+	0 & -1 & 1 & 0\\
+	0 &  1 & 1 & 0\\
+	-1 &  0 & 0 & 1\\
+	1 &  0 & 0 & 1
+	\end{bmatrix} = \begin{bmatrix}
+	0 & -1 & 1 & 0
+	\end{bmatrix} \\
+	\therefore & C_c = \begin{bmatrix}
+		0 & -1
+	\end{bmatrix}, \quad C_u = \begin{bmatrix}
+	1 & 0 
+	\end{bmatrix}
+\end{align*}
+
+Write \(\tilde x=T^{-1}x=\begin{bmatrix}x_c\\x_u\end{bmatrix}\).
+Since \(A_{cu}=0\) and \(D=0\), the transformed system is
+\[
+\begin{aligned}
+  \dot x_c &= A_{cc}x_c+B_cu,\\
+  \dot x_u &= A_{uu}x_u,\\
+  y &= C_cx_c+C_ux_u.
+\end{aligned}
+\]
+The initial condition \(x(0)=0\) gives \(\tilde x(0)=T^{-1}x(0)=0\),
+so \(x_c(0)=0\) and \(x_u(0)=0\). The equation for \(x_u\) is
+homogeneous, so \(x_u(t)=0\) for all \(t\geq 0\). Thus the
+reduced-order system with the same zero-initial-condition
+input-output behavior is
+\[
+\begin{aligned}
+  \dot x_c
+    &= \begin{bmatrix}0 & \gamma\\1 & 0\end{bmatrix} x_c
+      +\begin{bmatrix}1/m\\0\end{bmatrix}u,
+      \qquad x_c(0)=0,\\
+  y &= \begin{bmatrix}0 & -1\end{bmatrix} x_c.
+\end{aligned}
+\]
+Its controllability matrix is
+\[
+  [\,B_c\quad A_{cc}B_c\,]=\frac{1}{m}I_2,
+\]
+which has rank \(2\). Therefore the reduced-order system is controllable.
 
 \section*{Exercise 5}
 (By hand.) Consider a system described by\newline
@@ -319,7 +498,76 @@ sufficient for the controllability of this system. (Hint: PBH time.)
 
 \subsection*{Solution}
 % 在這裡撰寫解答。
-\vspace{3cm}
+\begin{align*}
+	\begin{bmatrix}
+		\dot x_1 \\ \dot x_2 \\ \vdots \\ \dot x_n
+	\end{bmatrix} = \begin{bmatrix}
+	\lambda_1 & 0 & \dots & 0 \\
+	0 & \lambda_2 & \dots & 0 \\
+	\vdots & \vdots & \ddots & \vdots \\
+	0 & 0 & \dots & \lambda_n
+	\end{bmatrix}\begin{bmatrix}	
+	x_1 \\ x_2 \\ \vdots \\ x_n
+	\end{bmatrix} + \begin{bmatrix}
+	b_1 \\ b_2 \\ \vdots\\ b_n
+	\end{bmatrix}u \Rightarrow A =  \begin{bmatrix}
+	\lambda_1 & 0 & \dots & 0 \\
+	0 & \lambda_2 & \dots & 0 \\
+	\vdots & \vdots & \ddots & \vdots \\
+	0 & 0 & \dots & \lambda_n
+	\end{bmatrix}, \quad B = \begin{bmatrix}
+	b_1 \\ b_2 \\ \vdots\\ b_n
+	\end{bmatrix}
+\end{align*} 
+Using the PBH test, write
+
+\[
+P(\lambda) = \begin{bmatrix}
+	A-\lambda I & B
+\end{bmatrix} =  \begin{bmatrix}
+\lambda_1 - \lambda & 0 & \dots & 0 & b_1\\
+0 & \lambda_2 - \lambda & \dots & 0 & b_2\\
+\vdots & \vdots & \ddots & \vdots & \vdots \\
+0 & 0 & \dots & \lambda_n - \lambda & b_n
+\end{bmatrix}
+\]
+
+By the PBH test,
+\[
+  (A,B)\text{ is controllable}
+  \quad\Longleftrightarrow\quad
+  \operatorname{rank}P(\lambda_i)=n \quad\text{for every } i.
+\]
+When \(\lambda=\lambda_i\), row \(i\) of \(P(\lambda_i)\) is
+\(\begin{bmatrix}0&\cdots&0&b_i\end{bmatrix}\). Hence
+\[
+  b_i=0
+  \quad\Rightarrow\quad \text{row \(i\) is zero}
+  \quad\Rightarrow\quad \operatorname{rank}P(\lambda_i)<n.
+\]
+If \(\lambda_i=\lambda_j\) for some \(i\ne j\), rows \(i\) and \(j\) of
+\(P(\lambda_i)\) have entries only in the last column. They are linearly
+dependent, so \(\operatorname{rank}P(\lambda_i)<n\).
+
+Conversely, suppose every \(b_i\ne0\) and the eigenvalues are pairwise
+distinct. For each \(i\), form \(M_i\) by replacing column \(i\) of
+\(A-\lambda_i I\) with \(B\). All columns of \(M_i\) are columns of
+\(P(\lambda_i)\). Expanding along row \(i\) gives
+\[
+  \det M_i
+  =b_i\prod_{j\ne i}(\lambda_j-\lambda_i)\ne0
+  \quad\Rightarrow\quad \operatorname{rank}P(\lambda_i)=n.
+\]
+Therefore,
+\[
+  \boxed{
+    \text{The system is controllable}
+    \quad\Longleftrightarrow\quad
+    b_i\ne0\ \text{for all }i
+    \quad\text{and}\quad
+    \lambda_i\ne\lambda_j\ \text{for all }i\ne j
+  }.
+\]
 
 \newpage
 \section*{Exercise 6}
@@ -390,6 +638,8 @@ where $\lambda = \alpha + j\omega$.
 
 \subsection*{Solution}
 % 在這裡撰寫解答。
+
+abc
 \vspace{3cm}
 
 \end{document}
