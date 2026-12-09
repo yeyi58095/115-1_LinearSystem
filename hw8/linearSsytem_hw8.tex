@@ -338,6 +338,39 @@ every solution $x(\cdot)$ satisfies
 
 \subsection*{Solution}
 % 在這裡撰寫解答。
+\[
+\begin{cases}
+	\dot x_1 &= x_2 + u \\
+	\dot x_2 &= 4x_1 + 2u 
+\end{cases} \Rightarrow A = \begin{bmatrix}
+0 & 1 \\ 4 & 0
+\end{bmatrix},\quad B = \begin{bmatrix}
+1 \\ 2
+\end{bmatrix}
+\]
+\[
+\det(sI - A) = \begin{vmatrix}
+	s & -1 \\ -4 & s
+\end{vmatrix} = s^2 - 4 \Rightarrow s = \pm 2
+\]
+
+\[
+w^T A = -2 w^T \equiv A^T w = \bar \lambda w = -2w \Rightarrow (A^T +2 I) w = 0
+\]
+
+\[
+A^T + 2I = \begin{bmatrix}
+	2 & 4 \\ 
+	1 & 2
+	\end{bmatrix}
+\]
+\[
+(A^T + 2I)w = 0 \Rightarrow w = \begin{bmatrix}
+	2 \\ -1
+\end{bmatrix}
+\]
+
+
 \vspace{3cm}
 
 \section*{Exercise 7}
