@@ -165,8 +165,36 @@ Q_c = \begin{bmatrix}
 \therefore \operatorname{rank} Q_c = 2 \neq 3 \Rightarrow \text{ uncontrollable}
 \]
 
-\vspace{3cm}
+To find the uncontrollable eigenvalues, solve \(Q_c^T w=0\).
+\[
+Q_c^T w = \begin{bmatrix}
+	1 & 1 & 0 \\
+	0 & 1 & 1 \\
+	6 & 2 & -4 \\
+	0 & 2 & 2 \\
+	36 & 4 & -32 \\
+	0 & 4 & 4
+\end{bmatrix}w = 0 \Rightarrow w = c\begin{bmatrix}
+1 \\ -1 \\ 1
+\end{bmatrix}, \quad c\in\mathbb R.
+\]
+Take \(c=1\). Since \(B\) is the first block of \(Q_c\), \(w^T B=0\).
 
+\[
+w^T A = \begin{bmatrix}
+	1 & -1 & 1 
+\end{bmatrix} \begin{bmatrix}
+5 & 1 & -1 \\ -1 & 3 & -1 \\ -2 & -2 & 4
+\end{bmatrix} = \begin{bmatrix}
+4 &-4 & 4 
+\end{bmatrix} = 4w^T
+\]
+
+By the PBH test, \(4\) is an uncontrollable eigenvalue. Since
+\(\dim\ker Q_c^T=3-2=1\), it is the only uncontrollable eigenvalue.
+
+\vspace{3cm}
+\clearpage
 \section*{Exercise 3}
 (BB in laundromat) Obtain a state space representation of the following system.
 \[
@@ -568,6 +596,8 @@ Therefore,
     \lambda_i\ne\lambda_j\ \text{for all }i\ne j
   }.
 \]
+Observability depends on the output matrix \(C\). The given state equations
+determine \(A\) and \(B\) only, so observability cannot be determined.
 
 \newpage
 \section*{Exercise 6}
@@ -603,7 +633,8 @@ every solution $x(\cdot)$ satisfies
 \]
 
 \[
-w^T A = -2 w^T \equiv A^T w = \bar \lambda w = -2w \Rightarrow (A^T +2 I) w = 0
+w^T A = -2 w^T \Longleftrightarrow A^T w = -2w
+\Rightarrow (A^T + 2I) w = 0
 \]
 
 \[
@@ -613,14 +644,28 @@ A^T + 2I = \begin{bmatrix}
 	\end{bmatrix}
 \]
 \[
-(A^T + 2I)w = 0 \Rightarrow w = \begin{bmatrix}
+(A^T + 2I)w = 0 \quad\Rightarrow\quad \text{take } w = \begin{bmatrix}
 	2 \\ -1
 \end{bmatrix}
 \]
 
+Then
+\[
+w^T B = \begin{bmatrix} 2 & -1 \end{bmatrix}
+\begin{bmatrix} 1 \\ 2 \end{bmatrix} = 0.
+\]
+\begin{align*}
+\frac{d}{dt}\bigl(w^T x(t)\bigr)
+&= w^T A x(t) + w^T B u(t)\\
+&= -2w^T x(t).
+\end{align*}
+\[
+\therefore \quad w^T x(t) = e^{-2t} w^T x(0)
+\quad \text{for every input } u(\cdot).
+\]
 
 \vspace{3cm}
-
+\clearpage
 \section*{Exercise 7}
 Suppose that $\lambda$ is an uncontrollable complex eigenvalue of the system
 \[
@@ -639,7 +684,26 @@ where $\lambda = \alpha + j\omega$.
 \subsection*{Solution}
 % 在這裡撰寫解答。
 
-abc
+Since \(\lambda\) is an uncontrollable eigenvalue, there exists a nonzero
+complex vector \(w\) such that, for every input and every initial state,
+\[
+w^T x(t) = e^{\lambda t} w^T x_0.
+\]
+Write \(w=u+jv\), where \(u,v\in\mathbb R^n\), and
+\(\lambda=\alpha+j\omega\). Then
+\begin{align*}
+	w^T x(t) &= (u + jv)^T x(t) = u^T x(t) + jv^Tx(t) \\
+	&= e^{(\alpha + j\omega)t} (u + jv)^T x_0  \\
+	&= e^{\alpha t}\left( \cos\omega t + j\sin \omega t	\right)(u^T + jv^T) x_0 \\
+	&= e^{\alpha t} \left( u^T\cos \omega t- v^T\sin \omega t \right) x_0 + je^{\alpha t} \left( u^T\sin\omega t + v^T\cos \omega t \right)x_0
+\end{align*}
+\[
+\therefore \begin{cases}
+	u^T x(t) &= e^{\alpha t} (u\cos \omega t - v\sin \omega t)^T x_0 \\
+	v^T x(t) &= e^{\alpha t} (u\sin \omega t + v\cos \omega t)^T x_0
+\end{cases}
+\]
+
 \vspace{3cm}
 
 \end{document}
