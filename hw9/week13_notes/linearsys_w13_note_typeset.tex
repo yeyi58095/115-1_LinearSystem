@@ -1,0 +1,358 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.35cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amsthm}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{decorations.pathmorphing}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+
+\setmainfont{Times New Roman}
+\setCJKmainfont{Microsoft JhengHei}
+\setCJKmonofont{Microsoft JhengHei}
+\definecolor{noteaccent}{HTML}{214963}
+\hypersetup{
+  pdftitle={Linear System Theory - Week 13 Lecture Notes},
+  pdfsubject={Typeset transcription of the 11 December 2026 lecture},
+  pdfauthor={Week 13 study notes},
+  bookmarksopen=true
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.12em minus 0.08em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks[1]
+\raggedbottom
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Linear System Theory}
+\fancyhead[R]{\small Week 13}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+
+\newcommand{\why}[2]{\par\smallskip{\color{noteaccent}\textbf{#1}\quad #2\par}}
+\newcommand{\src}[1]{\fancyhead[R]{\small\color{noteaccent}原稿 pp.~#1\quad |\quad Week 13}}
+\newcommand{\cl}{A_{\mathrm{cl}}}
+\DeclareMathOperator{\rank}{rank}
+\begin{document}
+{\color{noteaccent}\large\bfseries Linear System Theory}\par
+{\LARGE\bfseries Week 13 Lecture Notes}\par
+11 December 2026 \quad Li-Yu Lin \src{1--2}
+\par{\color{noteaccent}\rule{\linewidth}{0.6pt}}
+{\small 依課堂手稿重排。藍字為補充推導與勘誤。全篇採用 $u=Kx$ 與 $L(\hat y-y)$。}
+\section{Controllability Gramian and state feedback}
+For $\dot x=Ax+Bu$, let $x(0)=x_0$ and prescribe $x(T)=x_f$ for $T>0$. Define
+\[
+ W_c(T)=\int_0^T e^{At}BB^\top e^{A^\top t}\,dt,\qquad
+ Q_c=[\,B\ AB\ \cdots\ A^{n-1}B\,].
+\]
+If $(A,B)$ is controllable, $\rank W_c(T)=\rank Q_c=n$. One open-loop control is
+\[
+ \tilde x=W_c(T)^{-1}(x_f-e^{AT}x_0),\qquad
+ \boxed{u(t)=B^\top e^{A^\top(T-t)}\tilde x.}
+\]
+\why{為什麼要減掉 $e^{AT}x_0$？}{即使不施力，系統也會自己走到 $e^{AT}x_0$。輸入只需補足剩下的位移。代入狀態解，令 $r=T-t$，可直接驗證
+\[
+ x(T)-e^{AT}x_0=\int_0^T e^{A(T-t)}Bu(t)\,dt=W_c(T)\tilde x=x_f-e^{AT}x_0.
+\]
+這條輸入可事先算好。若中途受到擾動，它不會根據實際狀態自行修正。}
+\subsection{Stabilizability and pole placement}
+With state feedback $u(t)=Kx(t)$, the closed loop is $\dot x=(A+BK)x$.
+The pair is \emph{stabilizable} if some $K$ makes $A+BK$ asymptotically stable (AS).
+Arbitrary pole assignment is possible exactly when $(A,B)$ is controllable.
+\paragraph{Example.} Place the poles at $-2,-3$. For $K=[\,k_1\ k_2\,]$,
+\[
+ A=\begin{bmatrix}3&-2\\4&-3\end{bmatrix},\quad B=\begin{bmatrix}2\\3\end{bmatrix},
+ \quad Q_c=\begin{bmatrix}2&0\\3&-1\end{bmatrix},\quad \rank Q_c=2.
+\]
+\[
+ A+BK=\begin{bmatrix}3+2k_1&-2+2k_2\\4+3k_1&-3+3k_2\end{bmatrix}.
+\]
+Matching $\det(sI-A-BK)=s^2-(2k_1+3k_2)s-1+k_2$ with $(s+2)(s+3)$ gives
+\[
+ -2k_1-3k_2=5,\qquad -1+k_2=6
+ \quad\Longrightarrow\quad K=[\,-13\quad 7\,].
+\]
+\why{符號檢查}{若課本採用 $u=-Kx$，增益要整列反號。檢查閉迴路的跡為 $-5$、行列式為 $6$，就能核對兩個極點。}
+\newpage
+\section{Two masses coupled by a spring}\src{3--4}
+\textbf{Example.} A force $u$ acts on the second cart. Use unit masses and unit spring stiffness, with displacements measured from equilibrium.
+\begin{center}
+\begin{tikzpicture}[thick]
+\draw (-1.6,0)--(8,0);
+\foreach \x/\i in {0/1,5/2}{
+\draw[fill=noteaccent!8] (\x-0.8,0.34) rectangle (\x+0.8,1.15);
+\node at (\x,.75) {$m_{\i}$};
+\foreach \d in {-.5,.5} \draw (\x+\d,.17) circle (.17);
+\draw[->,noteaccent] (\x-.6,1.48)--++(1.4,0) node[midway,above] {$q_{\i}$};}
+\draw[decorate,decoration={coil,aspect=.45,segment length=5pt,amplitude=4pt}] (.8,.75)--(4.2,.75);
+\node at (2.5,1.25) {$k=1$};
+\draw[->] (5.8,.75)--(7.6,.75) node[midway,above] {$u$};
+\end{tikzpicture}
+\end{center}
+\why{從受力看矩陣}{彈簧伸長量是 $q_2-q_1$，兩車受力方向相反。因此 $\ddot q_1=q_2-q_1$，$\ddot q_2=q_1-q_2+u$。把兩式相加，內力恰好消掉。}
+\[
+ x=[\,q_1\ q_2\ \dot q_1\ \dot q_2\,]^\top,\quad
+ A=\begin{bmatrix}0&0&1&0\\0&0&0&1\\-1&1&0&0\\1&-1&0&0\end{bmatrix},
+ \quad B=\begin{bmatrix}0\\0\\0\\1\end{bmatrix}.
+\]
+The pair is controllable. Set $K=[\,k_1\ k_2\ k_3\ k_4\,]$ and prescribe
+$\hat d(s)=s^4+\hat a_3s^3+\hat a_2s^2+\hat a_1s+\hat a_0$. Then
+\begin{align*}
+ \det(sI-A-BK)&=\begin{vmatrix}
+ s&0&-1&0\\0&s&0&-1\\1&-1&s&0\\-1-k_1&1-k_2&-k_3&s-k_4
+ \end{vmatrix}\\
+ &=s^4-k_4s^3+(2-k_2)s^2-(k_3+k_4)s-(k_1+k_2).
+\end{align*}
+Matching coefficients gives
+\[
+ \begin{aligned}
+ -k_4&=\hat a_3,& 2-k_2&=\hat a_2,\\
+ -(k_3+k_4)&=\hat a_1,& -(k_1+k_2)&=\hat a_0.
+ \end{aligned}
+\]
+\[
+ \boxed{\begin{aligned}
+ k_1&=-2-\hat a_0+\hat a_2,&k_2&=2-\hat a_2,\\
+ k_3&=-\hat a_1+\hat a_3,& k_4&=-\hat a_3.
+ \end{aligned}}
+\]
+\paragraph{Pole placement theorem.} For a controllable pair of dimension $n$, there exists a feedback gain assigning any $n$ closed-loop eigenvalues, counting multiplicity.
+\why{實數增益的限制}{若 $A,B,K$ 都是實矩陣，特徵多項式的係數必為實數，非實極點必須成共軛對。把全部極點選在左半平面，就得到「可控必可穩定」。}
+
+\newpage
+\section{Uncontrollable modes and the PBH test}\src{4--6}
+An uncontrollable eigenvalue $\lambda$ of $(A,B)$ remains an eigenvalue of $A+BK$ for every gain $K$. The Popov--Belevitch--Hautus (PBH) test characterizes such modes:
+\[
+ \rank[\,A-\lambda I\quad B\,]<n
+ \iff \exists\,w^*\ne0:\quad w^*A=\lambda w^*,\quad w^*B=0.
+\]
+Indeed, the rows are dependent, so a nonzero left null vector exists. Hence
+\[
+ w^*(A+BK)=\lambda w^*+(w^*B)K=\lambda w^*.
+\]
+\why{為什麼用左特徵向量？}{令 $z=w^*x$，則 $\dot z=\lambda z+w^*Bu=\lambda z$。這個狀態組合完全不受輸入影響。若 $\operatorname{Re}\lambda=0$，它也不會自行衰減。此處 $*$ 表示共軛轉置。}
+\paragraph{Stabilizability criterion.} All uncontrollable eigenvalues must have strictly negative real parts. Equivalently,
+\[
+ \boxed{\rank[\,A-\lambda I\quad B\,]=n
+ \quad\text{for every }\lambda\in\sigma(A)\text{ with }\operatorname{Re}\lambda\ge0.}
+\]
+\why{原稿第 5 頁勘誤}{可控是可穩定的充分條件，逆向不成立。檢查可控性時要看所有特徵值。只問能否穩定時，已經衰減的模態可以保留。}
+\subsection{Example: stabilizable but uncontrollable}
+\[
+ A=\begin{bmatrix}0&-1&0\\1&-1&-1\\-1&0&0\end{bmatrix},\quad
+ B=\begin{bmatrix}1\\-1\\1\end{bmatrix},\qquad
+ \det(sI-A)=(s+1)(s^2+1).
+\]
+The PBH ranks at $\lambda=\pm j$ are both $3$, while $\rank[\,A+I\quad B\,]=2$.
+Thus $-1$ is fixed. Choose $-1,-2,-3$ as the closed-loop poles. For $K=[\,k_1\ k_2\ k_3\,]$,
+\begin{align*}
+ \det(sI-A-BK)
+ &=s^3+(1-k_1+k_2-k_3)s^2+(1-2k_1)s\\
+ &\quad +1-k_1-k_2+k_3\\
+ &\overset{!}{=}(s+1)(s+2)(s+3)=s^3+6s^2+11s+6.
+\end{align*}
+Thus $k_1=-5$ and $k_2=k_3$ are required. One choice is $K=[\,-5\ 0\ 0\,]$.
+\why{看出固定極點}{把後兩列相加，得到 $\dot x_2+\dot x_3=-(x_2+x_3)$。所以 $w^*=[\,0\ 1\ 1\,]$，且 $x_2+x_3$ 自行衰減。這也說明為何增益有一個自由參數，$k_2,k_3$ 可以一起改變。}
+\newpage
+\section{Controllable canonical form}\src{7--8}
+For a single input, let $d(s)=\det(sI-A)=s^n+a_{n-1}s^{n-1}+\cdots+a_1s+a_0$.
+The controllable canonical form is
+\[
+ \tilde A=\begin{bmatrix}
+ 0&1&0&\cdots&0\\
+ 0&0&1&\cdots&0\\
+ \vdots&\vdots&\vdots&\ddots&\vdots\\
+ 0&0&0&\cdots&1\\
+ -a_0&-a_1&-a_2&\cdots&-a_{n-1}
+ \end{bmatrix},\qquad
+ \tilde B=e_n=\begin{bmatrix}0\\0\\\vdots\\0\\1\end{bmatrix}.
+\]
+This pair is controllable. More generally, $(A+BK,B)$ is controllable if and only if $(A,B)$ is controllable.
+\why{回授為何不改變可控性？}{在 PBH 矩陣中，$[\,A+BK-\lambda I\quad B\,]$ 的前 $n$ 欄可以用右側的 $B$ 做欄運算，消去 $BK$。這是可逆操作，所以秩不變。}
+\subsection{Constructing the change of coordinates}
+Assume $(A,B)$ is controllable. Construct $T=[\,t^1\ t^2\ \cdots\ t^n\,]$ from right to left:
+\[
+ t^n=B,\qquad t^j=At^{j+1}+a_jB,\quad j=n-1,\ldots,1.
+\]
+Then $T$ is nonsingular. Taking $x=Tz$ gives $\tilde A=T^{-1}AT$ and $\tilde B=T^{-1}B$.
+\why{遞迴的來源}{從 $AT=T\tilde A$ 的第 $j+1$ 欄讀出 $At^{j+1}=t^j-a_jB$。第一欄 $At^1=-a_0B$ 由 Cayley--Hamilton 定理保證。每次遞迴都多出一項 $A^{n-j}B$，係數為 1，所以把 $T$ 的欄反序後，與 $Q_c$ 只差可逆的三角矩陣。}
+\subsection{Return to the two carts}
+Here $d(s)=s^4+2s^2$, so $a_2=2$ and $a_3=a_1=a_0=0$.
+\[
+ \begin{aligned}
+ t^4&=B=(0,0,0,1)^\top,& t^3&=At^4=(0,1,0,0)^\top,\\
+ t^2&=At^3+2B=(0,0,1,1)^\top,& t^1&=At^2=(1,1,0,0)^\top.
+ \end{aligned}
+\]
+\[
+ T=\begin{bmatrix}1&0&0&0\\1&0&1&0\\0&1&0&0\\0&1&0&1\end{bmatrix},\qquad
+ \tilde A=\begin{bmatrix}0&1&0&0\\0&0&1&0\\0&0&0&1\\0&0&-2&0\end{bmatrix},
+ \qquad\tilde B=e_4.
+\]
+\why{如何把增益換回來？}{在新座標下，$\tilde B\tilde K$ 只改最後一列，因此 $\tilde k_i=a_{i-1}-\hat a_{i-1}$。由 $u=\tilde Kz=\tilde KT^{-1}x$ 可知 $K=\tilde KT^{-1}$，代入可重現第 2 節的四個係數。}
+
+\newpage
+\section{Deadbeat control in discrete time}\src{9--10}
+For continuous-time LTI dynamics with constant static linear feedback, the solution is
+\[
+ x(t)=e^{\cl t}x(0),\qquad \cl=A+BK.
+\]
+No nonzero initial state can reach zero in finite time under this law.
+\why{關鍵在可逆性}{對任何有限的 $t$，$e^{\cl t}$ 的反矩陣為 $e^{-\cl t}$。如果 $x(t)=0$，兩邊乘上反矩陣就得到 $x(0)=0$。這個論證只限制這種回授律，與第 1 節的開迴路設計相容。}
+\subsection{Zero poles imply finite settling time}
+Consider $x(k+1)=Ax(k)+Bu(k)$. If $(A,B)$ is controllable, choose $u(k)=Kx(k)$ so that all eigenvalues of $\cl=A+BK$ equal zero. Then
+\[
+ p(s)=\det(sI-\cl)=s^n
+ \quad\overset{\text{Cayley--Hamilton}}{\Longrightarrow}\quad \cl^n=0.
+\]
+Thus $x(k+1)=\cl x(k)$ and
+\[
+ \boxed{x(k)=\cl^k x(0)=0\qquad(k\ge n).}
+\]
+\why{為什麼是「最多」$n$ 步？}{所有特徵值為零不代表矩陣本身是零。例如
+\[
+ N=\begin{bmatrix}0&1\\0&0\end{bmatrix},\qquad
+ \begin{bmatrix}a\\b\end{bmatrix}\xrightarrow{N}
+ \begin{bmatrix}b\\0\end{bmatrix}\xrightarrow{N}
+ \begin{bmatrix}0\\0\end{bmatrix}.
+\]
+若 $b=0$，第一步就到原點。對所有初值都有效的最短步數，等於使 $\cl^r=0$ 的最小正整數 $r$。}
+\subsection{Applying the design to a continuous plant}
+\begin{enumerate}
+\item Pick a sampling period $T>0$ and discretize the plant.
+\item Design a deadbeat gain for the sampled system.
+\item Apply the control through a zero-order hold (ZOH).
+\end{enumerate}
+\why{取樣與保持}{令 $x_k=x(kT)$。在 $kT\le t<(k+1)T$ 之間固定 $u(t)=Kx_k$，則
+\[
+ x_{k+1}=A_dx_k+B_du_k,\qquad A_d=e^{AT},\quad B_d=\int_0^T e^{Ar}B\,dr.
+\]
+先檢查 $(A_d,B_d)$ 的可控性，某些取樣週期可能使系統失去可控性。若 $(A_d+B_dK)^n=0$，則最晚在 $nT$ 到達原點，之後輸入也為零。保持器記住最近一次量測，因此區間內用的是 $x_k$。}
+\newpage
+\section{Stabilization of nonlinear systems}\src{10--11}
+Consider $\dot x=F(x,u)$ and a controlled equilibrium $(x^e,u^e)$ satisfying
+\[
+ F(x^e,u^e)=0.
+\]
+Define $\delta x=x-x^e$ and $\delta u=u-u^e$. Linearization gives
+\[
+ \delta\dot x=A\,\delta x+B\,\delta u,\quad
+ A=\left.\frac{\partial F}{\partial x}\right|_{(x^e,u^e)},\qquad
+ B=\left.\frac{\partial F}{\partial u}\right|_{(x^e,u^e)}.
+\]
+If $(A,B)$ is stabilizable, choose $K$ with $\operatorname{Re}\lambda_i(A+BK)<0$ for every $i$. Then $\delta u=K\delta x$ yields
+\[
+ \boxed{u=u^e+K(x-x^e).}
+\]
+\why{為什麼要加回 $u^e$？}{把 $x=x^e$ 代入，回授修正量為零，此時仍需要 $u^e$ 維持平衡。例如垂直致動器托住重物時，位置誤差為零，仍須出力抵銷重力。}
+\why{線性化能保證多少？}{若 $F$ 在平衡點附近連續可微，代回控制律後有
+\[
+ \delta\dot x=(A+BK)\delta x+r(\delta x),\qquad
+ \frac{\|r(\delta x)\|}{\|\delta x\|}\longrightarrow0\quad(\delta x\to0).
+\]
+嚴格負實部可保證局部漸近穩定。距離平衡點很遠時，高階項可能不可忽略。若有極點落在虛軸上，單靠線性化通常無法判定。}
+\subsection{Discrete-time design}
+For the sampled linearization,
+\[
+ \delta x_d(k+1)=A_d\delta x_d(k)+B_d\delta u_d(k).
+\]
+If $(A_d,B_d)$ is stabilizable, choose $K$ so that every eigenvalue of $A_d+B_dK$ has magnitude strictly less than one. The control is
+\[
+ \begin{aligned}
+ u_d(k)&=u^e+K(x_d(k)-x^e)\\
+ &=u^e+K(x(kT)-x^e).
+ \end{aligned}
+\]
+\why{連續與離散的判準}{連續模態 $e^{\lambda t}$ 的大小為 $e^{\operatorname{Re}(\lambda)t}$，離散模態 $\mu^k$ 的大小為 $|\mu|^k$。前者看左半平面，後者看單位圓內部。離散時間做 PBH 可穩定性檢查時，要查的是 $|\mu|\ge1$ 的模態。}
+\newpage
+\section{Observer or state estimator}\src{12--13}
+An observer uses the known plant input $u$ and measured output $y$ to construct an estimate $\hat x$ of the plant state.
+\begin{center}
+\begin{tikzpicture}[thick,block/.style={draw=noteaccent,fill=noteaccent!6,minimum width=3cm,minimum height=.85cm}]
+\node[block] (p) at (0,0) {Plant};
+\node[block] (o) at (0,-1.75) {Observer};
+\draw[->] (-4,0) node[left] {$u$} -- (p);
+\draw[->] (p)--(4,0) node[right] {$y$};
+\draw[->] (-3,0) |- (o.west);
+\draw[->] (2.7,0)--(2.7,-.88)-|(o.north);
+\draw[->] (o)--(4,-1.75) node[right] {$\hat x$};
+\fill (-3,0) circle (2pt) (2.7,0) circle (2pt);
+\end{tikzpicture}
+\end{center}
+\textbf{Plant and observer.} With $\hat x(0)=\hat x_0$, use
+\[
+ \begin{aligned}
+ \dot x&=Ax+Bu,&y&=Cx+Du,\\
+ \dot{\hat x}&=A\hat x+Bu+L(\hat y-y),&\hat y&=C\hat x+Du.
+ \end{aligned}
+\]
+Substituting the predicted output gives an implementation using only $\hat x,u,y$:
+\[
+ \dot{\hat x}=(A+LC)\hat x+(B+LD)u-Ly.
+\]
+\why{修正量怎麼來？}{模型先預測輸出，再用預測值與量測值的差修正狀態。若改用 $L_{\rm alt}(y-\hat y)$，則 $L_{\rm alt}=-L$。同一個觀測器在兩種記號下的增益正好反號。}
+\subsection{Estimation error dynamics}
+Define $\tilde x=\hat x-x$. Since $\hat y-y=C\tilde x$, we have
+\[
+ \dot{\tilde x}=A(\hat x-x)+L(\hat y-y)=(A+LC)\tilde x.
+\]
+If $A+LC$ is AS, then $\tilde x(t)=e^{(A+LC)t}\tilde x(0)\to0$. This is an asymptotic observer.
+\why{為什麼沒有 $u$？}{兩邊使用相同的已知輸入，狀態方程的 $Bu$ 與輸出方程的 $Du$ 分別相消。即使 $x(t)$ 本身不收斂到零，估測誤差仍可收斂到零。}
+\subsection{Detectability and duality}
+The pair $(C,A)$ is \emph{detectable} if there exists $L$ such that $A+LC$ is AS.
+Transposition preserves eigenvalues and $(A+LC)^\top=A^\top+C^\top L^\top$. Hence
+\[
+ \begin{aligned}
+ (C,A)\text{ detectable}&\iff(A^\top,C^\top)\text{ stabilizable},\\
+ (A,B)\text{ stabilizable}&\iff(B^\top,A^\top)\text{ detectable}.
+ \end{aligned}
+\]
+\why{對偶的直覺}{可觀測必可偵測。若某個模態從輸出完全看不到，只要它自己會衰減，仍能讓估測誤差趨近零。這正對應到不可控但穩定的模態。}
+\newpage
+\section{Observer pole placement}\src{14--15}
+Consider the double integrator
+\[
+ \dot x_1=x_2,\qquad \dot x_2=u,\qquad y=x_1,\qquad
+ A=\begin{bmatrix}0&1\\0&0\end{bmatrix},\quad C=[\,1\ 0\,].
+\]
+The observability matrix $\begin{bmatrix}C\\CA\end{bmatrix}=I_2$ has full rank. The system is observable and therefore detectable. Let $L=[\,\ell_1\ \ell_2\,]^\top$. Then
+\[
+ A+LC=\begin{bmatrix}\ell_1&1\\\ell_2&0\end{bmatrix},
+ \qquad \det(sI-A-LC)=s^2-\ell_1s-\ell_2.
+\]
+For desired poles $-a,-b$ with $a,b>0$, compare with $(s+a)(s+b)$:
+\[
+ \boxed{\ell_1=-(a+b),\qquad\ell_2=-ab.}
+\]
+In general, the second-order error system is AS exactly when $\ell_1<0$ and $\ell_2<0$.
+The observer and its error equations are
+\[
+ \begin{aligned}
+ \dot{\hat x}_1&=\hat x_2+\ell_1(\hat x_1-y),&
+ \dot{\tilde x}_1&=\ell_1\tilde x_1+\tilde x_2,\\
+ \dot{\hat x}_2&=u+\ell_2(\hat x_1-y),&
+ \dot{\tilde x}_2&=\ell_2\tilde x_1.
+ \end{aligned}
+\]
+\why{只量位置，如何估速度？}{若一開始位置估對了，但速度估太大，則 $\tilde x_1=0$、$\dot{\tilde x}_1=\tilde x_2>0$。下一瞬間預測位置會超前。因為 $\ell_2<0$，正的位置誤差會把估測速度往下修。整個過程不需要直接對量測訊號微分。}
+\section*{Final exam topics}
+The six topics listed on the last page are paired with review questions below.
+\par\medskip
+\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}p{.35\linewidth}p{.6\linewidth}@{}}
+\hline
+\textbf{Lecture topic} & \color{noteaccent}\textbf{複習時可以自問}\\\hline
+Input/output response & \color{noteaccent}初始狀態與外加輸入各自對輸出有何貢獻？\\
+Stability (Lyapunov function) & \color{noteaccent}$\dot V\le0$ 與 $\dot V<0$ 能分別推出什麼？\\
+Observability & \color{noteaccent}哪些初始狀態會產生相同的輸出？\\
+Controllability & \color{noteaccent}$Q_c$、$W_c(T)$ 與 PBH 如何判定可控性？\\
+State feedback controller & \color{noteaccent}哪些極點必須保留？哪些可以指定？\\
+Observer & \color{noteaccent}從修正項的方向，如何寫出誤差方程？\\\hline
+\end{tabular}
+\end{document}
