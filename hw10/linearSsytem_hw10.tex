@@ -1,0 +1,176 @@
+% !TeX program = xelatex
+% !TeX encoding = UTF-8
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{xeCJK}
+\setCJKmainfont{Microsoft JhengHei}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+
+\makeatletter
+\newcommand{\totalpages}{\@abspage@last}
+\makeatother
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\thepage/\totalpages}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\thepage/\totalpages}%
+}
+\renewcommand{\labelenumi}{(\alph{enumi})}
+
+\title{Linear System --- Homework 10}
+\author{葉彥辰\\P46154345}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Exercise 1}
+(By hand.) Consider the system described by
+\begin{align*}
+  \dot{x}_1 &= x_1+x_2+u \\
+  \dot{x}_2 &= u
+\end{align*}
+Obtain (by hand) a state feedback controller which results in a closed loop system which is asymptotically stable about the zero state.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\[
+A = \begin{bmatrix}
+	1 & 1 \\ 0 & 0
+\end{bmatrix}
+\]
+
+
+\vspace{5cm}
+
+\newpage
+\section*{Exercise 2}
+(By hand.) Consider the system described by
+\begin{align*}
+  \dot{x}_1 &= -x_2+u \\
+  \dot{x}_2 &= -x_1-u
+\end{align*}
+where all quantities are scalars.
+\begin{enumerate}
+  \item Is this system stabilizable via state feedback?
+  \item Does there exist a linear state feedback controller which results in closed loop eigenvalues $-1,-4$?
+  \item Does there exist a linear state feedback controller which results in closed loop eigenvalues $-2,-4$?
+\end{enumerate}
+In parts (b) and (c): If no controller exists, explain why; if one does exist, give an example of one.
+
+\subsection*{Solution}
+\begin{enumerate}
+  \item
+    % 在這裡撰寫解答。
+    \vspace{3cm}
+  \item
+    % 在這裡撰寫解答。
+    \vspace{3cm}
+  \item
+    % 在這裡撰寫解答。
+    \vspace{3cm}
+\end{enumerate}
+
+\newpage
+\section*{Exercise 3}
+\textbf{(Stabilization of cart pendulum system via state feedback.)} (MATLAB)
+Carry out the following for parameter sets P2 and P4 and equilibriums $E1$ and $E2$. Illustrate the effectiveness of your controllers with numerical simulations.
+
+Using eigenvalue placement techniques, obtain a state feedback controller which stabilizes the nonlinear system about the equilibrium.
+
+What is the largest value of $\delta$ (in degrees) for which your controller guarantees convergence of the closed loop system to the equilibrium for initial condition
+\[
+  (y,\,\theta_1,\,\theta_2,\,\dot y,\,\dot\theta_1,\,\dot\theta_2)(0)
+  = (0,\,\theta_1^e-\delta,\,\theta_2^e+\delta,\,0,\,0,\,0)
+\]
+where $\theta_1^e$ and $\theta_2^e$ are the equilibrium values of $\theta_1$ and $\theta_2$.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\vspace{4cm}
+
+\section*{Exercise 4}
+(By hand.) Consider the discrete-time system
+\begin{align*}
+  x_1(k+1) &= x_1(k)+x_2(k) \\
+  x_2(k+1) &= x_2(k)+u(k)
+\end{align*}
+Obtain a state feedback controller which always drives the state of this system to zero in at most two steps.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\vspace{3cm}
+
+\newpage
+\section*{Exercise 5}
+For the system described by
+\begin{align*}
+  2\ddot q_1+\ddot q_2-q_2 &= u_1 \\
+  \ddot q_1+2\ddot q_2-q_1 &= u_2
+\end{align*}
+obtain a feedback controller generating $u_1$ and $u_2$ which stabilizes this system. Assume that $q_1,q_2,\dot q_1$ and $\dot q_2$ can be measured. You can use MATLAB for some of this.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\vspace{5cm}
+
+\section*{Exercise 6}
+Consider the system,
+\begin{align*}
+  \dot{x}_1 &= x_2 \\
+  \dot{x}_2 &= x_1+u \\
+  y &= x_1
+\end{align*}
+where all quantities are scalar. Obtain (by hand) an output feedback controller which results in an asymptotically stable closed loop system.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\vspace{4cm}
+
+\newpage
+\section*{Exercise 7}
+Consider the system,
+\begin{align*}
+  \dot{x}_1 &= x_2+u_1 \\
+  \dot{x}_2 &= u_2 \\
+  y &= x_1
+\end{align*}
+where all quantities are scalar. Obtain (by hand) an output feedback controller which results in an asymptotically stable closed loop system.
+
+\subsection*{Solution}
+% 在這裡撰寫解答。
+\vspace{3cm}
+
+\section*{Exercise 8}
+Consider the system
+\begin{align*}
+  \dot{x}_1 &= -x_1+x_3 \\
+  \dot{x}_2 &= u \\
+  \dot{x}_3 &= x_2 \\
+  y &= x_3
+\end{align*}
+with scalar control input $u$ and scalar measured output $y$.
+\begin{enumerate}
+  \item Obtain (by hand) an observer-based output feedback controller which results in an asymptotically stable closed loop system.
+  \item Can all the eigenvalues of the closed loop system be arbitrarily placed?
+\end{enumerate}
+
+\subsection*{Solution}
+\begin{enumerate}
+  \item
+    % 在這裡撰寫解答。
+    \vspace{2cm}
+  \item
+    % 在這裡撰寫解答。
+    \vspace{2cm}
+\end{enumerate}
+
+\end{document}
+
